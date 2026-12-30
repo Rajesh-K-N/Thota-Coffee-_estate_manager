@@ -1,4 +1,14 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# THOTA - Coffee Estate Manager
+
+A SaaS dashboard for managing coffee estates, tracking production, and optimizing operations.
+
+## Getting Started
+
+First, run the development server:
+
+```bash
+npm run dev
+```
 
 ## Getting Started
 
