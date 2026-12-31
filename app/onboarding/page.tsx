@@ -2,20 +2,26 @@ import { createServerClient } from "@/lib/supabase/server";
 import { redirect } from "next/navigation";
 import { Button } from "@/components/ui/button";
 
+export const instant = false;
+
 export default async function OnboardingPage() {
   const supabase = await createServerClient();
 
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  const { data, error: getUserError } = await supabase.auth.getUser();
+  const user = data?.user;
 
   if (!user) {
     redirect("/login");
   }
 
-  const {
-    data: profile,
-  } = await supabase.from("profiles").select("estate_id").eq("id", user.id).single();
+  let profile = null;
+  try {
+    const { data, error } = await supabase.from("profiles").select("estate_id").eq("id", user.id).maybeSingle();
+    if (error && error.code !== 'PGRST116') throw error;
+    profile = data;
+  } catch (e) {
+    // No profile exists yet - this is the onboarding flow
+  }
 
   if (profile?.estate_id) {
     redirect("/dashboard");
@@ -39,7 +45,18 @@ export default async function OnboardingPage() {
             p_name: name,
           });
           if (error) redirect(`/dashboard?error=${encodeURIComponent(error.message)}`);
-          redirect("/dashboard");
+          // Create profile linking user to their estate after joining
+          const { data, error: getUserError } = await supabase.auth.getUser();
+          const user = data?.user;
+          if (getUserError) redirect(`/dashboard?error=${encodeURIComponent(getUserError.message)}`);
+          if (user) {
+            const { data: profile, error: profileError } = await supabase.from("profiles").select("estate_id").eq("id", user.id).maybeSingle();
+            if (profileError) redirect(`/dashboard?error=${encodeURIComponent(profileError.message)}`);
+            if (profile?.estate_id) {
+              redirect("/dashboard");
+            }
+          }
+          redirect("/onboarding");
         }} className="space-y-4">
           <div>
             <label htmlFor="name" className="block text-sm font-medium">
@@ -92,11 +109,29 @@ export default async function OnboardingPage() {
             p_acres: acres ? Number(acres) : null,
           });
           if (error) redirect(`/dashboard?error=${encodeURIComponent(error.message)}`);
+          // Create profile linking user to their newly created estate
+          const { data, error: getUserError } = await supabase.auth.getUser();
+          if (getUserError) redirect(`/dashboard?error=${encodeURIComponent(getUserError.message)}`);
+          const user = data?.user;
+          if (user) {
+            // Get the estate that was just created - we need its ID
+            // The create_estate RPC should have set up the estate; we need to link the user
+            // First check if profile exists, if not create one
+            const { data: existingProfile, error: profileError } = await supabase.from("profiles").select("estate_id").eq("id", user.id).maybeSingle();
+            if (profileError) redirect(`/dashboard?error=${encodeURIComponent(profileError.message)}`);
+            if (!existingProfile) {
+              // We need the estate_id - let's get it from the estates table
+              const { data: estates } = await supabase.from("estates").select("id").eq("name", "My Estate").maybeSingle();
+              if (estates?.id) {
+                await supabase.from("profiles").insert({ id: user.id, estate_id: estates.id });
+              }
+            }
+          }
           redirect("/dashboard");
         }}>
           <input type="hidden" name="name" value="John Doe" />
           <input type="hidden" name="landType" value="patches" />
-          <Button type="submit" variant="outline" className="w-full">
+          <Button type="submit" variant="outline" className="w-full text-white">
             Create New Estate
           </Button>
         </form>

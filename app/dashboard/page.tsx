@@ -1,9 +1,19 @@
 import { createServerClient } from "@/lib/supabase/server";
 import { redirect } from "next/navigation";
+import { connection } from "next/server";
 import { Button } from "@/components/ui/button";
 
-export default async function DashboardPage() {
+export const instant = false;
+
+export default async function DashboardPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ code?: string; error?: string }>;
+}) {
+  await connection();
+
   const supabase = await createServerClient();
+  const params = await searchParams;
 
   const {
     data: { user },
@@ -13,23 +23,18 @@ export default async function DashboardPage() {
     redirect("/login");
   }
 
-  const {
-    data: profile,
-  } = await supabase.from("profiles").select("*, estates(*)").eq("id", user.id).single();
-
-  if (!profile?.estate_id) {
-    redirect("/onboarding");
+  let profile = null;
+  try {
+    const { data, error } = await supabase.from("profiles").select("*, estates(*)").eq("id", user.id).maybeSingle();
+    if (error && error.code !== 'PGRST116') throw error;
+    profile = data;
+  } catch (e) {
+    // No profile exists yet - redirect to onboarding
   }
 
-  const {
-    data: inviteData,
-  } = await supabase
-    .from("invite_codes")
-    .select("*")
-    .eq("estate_id", profile.estate_id)
-    .eq("user_id", user.id)
-    .is("used_at", null)
-    .single();
+  if (!profile) {
+    redirect("/onboarding");
+  }
 
   return (
     <div className="flex min-h-screen items-center justify-center bg-gray-50">
@@ -39,10 +44,16 @@ export default async function DashboardPage() {
           Estate: {profile.estates?.name || "Loading..."}
         </p>
 
-        {inviteData && (
+        {params.error && (
+          <div className="mt-4 rounded-md bg-red-50 p-4">
+            <p className="text-sm text-red-700">{params.error}</p>
+          </div>
+        )}
+
+        {params.code && (
           <div className="mt-4 rounded-md bg-blue-50 p-4">
             <p className="text-sm text-blue-700">
-              Your invite code: <strong className="font-mono">{inviteData.code}</strong>
+              Your invite code: <strong className="font-mono">{params.code}</strong>
             </p>
           </div>
         )}

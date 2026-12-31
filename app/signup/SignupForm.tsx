@@ -2,31 +2,7 @@
 import { useActionState } from "react";
 import { useFormStatus } from "react-dom";
 import { Button } from "@/components/ui/button";
-import { createServerClient } from "@/lib/supabase/server";
-import { redirect } from "next/navigation";
-
-export async function signUp(prevState: any, formData: FormData) {
-  const email = formData.get("email") as string;
-  const password = formData.get("password") as string;
-
-  if (!email || !password) {
-    return { error: "Email and password are required" };
-  }
-
-  // Use the server client for sign up - this works because signUp is a server action
-  // The server component boundary is handled by the server action
-  const supabase = await createServerClient();
-  const { error } = await supabase.auth.signUp({
-    email,
-    password,
-  });
-
-  if (error) {
-    return { error: error.message };
-  }
-
-  return { success: "Check your email to confirm your account!" };
-}
+import { signUp } from "./actions";
 
 function SignupForm() {
   const [state, formAction] = useActionState(signUp, null);

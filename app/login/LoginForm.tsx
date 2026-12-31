@@ -1,54 +1,22 @@
 "use client";
-import { useActionState } from "react";
+
+import { useActionState, useEffect } from "react";
 import { useFormStatus } from "react-dom";
 import { Button } from "@/components/ui/button";
-import { createServerClient } from "@/lib/supabase/server";
-import { redirect } from "next/navigation";
-
-export async function signIn(prevState: any, formData: FormData) {
-  const email = formData.get("email") as string;
-  const password = formData.get("password") as string;
-
-  if (!email || !password) {
-    return { error: "Email and password are required" };
-  }
-
-  // Use the server client for sign in - this works because signIn is a server action
-  // The server component boundary is handled by the server action
-  const supabase = await createServerClient();
-  const { error } = await supabase.auth.signInWithPassword({
-    email,
-    password,
-  });
-
-  if (error) {
-    return { error: error.message };
-  }
-
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-
-  if (!user) {
-    return { error: "User not found" };
-  }
-
-  const {
-    data: profile,
-  } = await supabase.from("profiles").select("estate_id").eq("id", user.id).single();
-
-  if (profile && profile.estate_id) {
-    redirect("/dashboard");
-  } else {
-    redirect("/onboarding");
-  }
-
-  return { success: true };
-}
+import { useRouter } from "next/navigation";
+import { signIn } from "./actions";
 
 function LoginForm() {
   const [state, formAction] = useActionState(signIn, null);
   const { pending } = useFormStatus();
+  const router = useRouter();
+
+  // Redirect client-side after successful sign in
+  useEffect(() => {
+    if (state?.redirectTo) {
+      router.push(state.redirectTo);
+    }
+  }, [router, state]);
 
   return (
     <form action={formAction} className="space-y-4">
