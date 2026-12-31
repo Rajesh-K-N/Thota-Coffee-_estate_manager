@@ -1,4 +1,11 @@
 {
   "src": false,
-  "style": "default"
+  "style": "default",
+  "tailwindCss": "tailwindcss-commerce",
+  "alias": {
+    "components": "@/components/ui"
+  },
+  "registry": {
+    "ui": "https://ui.shadcn.com"
+  }
 }
