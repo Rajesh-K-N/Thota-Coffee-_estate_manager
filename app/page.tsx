@@ -1,4 +1,5 @@
 import { Button } from "@/components/ui/button";
+import Link from "next/link";
 
 export default function Home() {
   return (
@@ -12,7 +13,14 @@ export default function Home() {
             Your complete solution for managing coffee estates, tracking production,
             and optimizing operations.
           </p>
-          <Button>Learn More</Button>
+          <div className="flex flex-col sm:flex-row gap-4 w-full sm:w-auto">
+            <Link href="/login">
+              <Button>Sign In</Button>
+            </Link>
+            <Link href="/signup">
+              <Button variant="outline">Sign Up</Button>
+            </Link>
+          </div>
         </div>
       </main>
     </div>
