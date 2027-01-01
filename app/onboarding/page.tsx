@@ -1,6 +1,7 @@
 import { createServerClient } from "@/lib/supabase/server";
 import { redirect } from "next/navigation";
 import { Button } from "@/components/ui/button";
+import { BackButton } from "@/components/ui/back-button";
 
 export const instant = false;
 
@@ -30,6 +31,7 @@ export default async function OnboardingPage() {
   return (
     <main className="flex min-h-screen items-center justify-center px-4 py-10 bg-background">
       <section className="w-full max-w-lg rounded-[var(--radius-card)] border border-border bg-card p-6 sm:p-8">
+        <BackButton />
         <p className="font-mono text-xs font-bold uppercase tracking-widest text-primary">Estate setup</p>
         <h1 className="mt-2 text-3xl font-bold">Set Up Your Estate</h1>
         <p className="mt-2 text-sm text-muted-foreground">

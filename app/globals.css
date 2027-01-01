@@ -2,7 +2,7 @@
 
 @theme {
   --font-sans: var(--font-ibm-plex-sans);
-  --font-display: var(--font-space-grotesk);
+  --font-display: var(--font-fraunces);
   --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, monospace;
 
   --color-leaf-50: #f7f3e8;
@@ -113,6 +113,16 @@
 @layer base {
   * {
     @apply border-border;
+  }
+
+  @layer utilities {
+    .no-scrollbar {
+      scrollbar-width: none;
+    }
+
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
   }
 
   html {

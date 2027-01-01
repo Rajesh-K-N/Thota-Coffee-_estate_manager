@@ -89,6 +89,28 @@ export default async function DashboardPage({ searchParams }: { searchParams: Se
         </div>
         {params.code && <p className="mt-4 rounded-[var(--radius-card)] border border-border bg-card p-4">Invite code: <strong className="font-mono">{params.code}</strong></p>}
 
+        <section className="mt-8 rounded-[var(--radius-card)] border border-border bg-card p-5" aria-labelledby="coffee-prices-heading">
+          <div className="flex flex-col justify-between gap-2 sm:flex-row">
+            <div>
+              <p className="font-mono text-xs font-bold uppercase tracking-widest text-accent">Coffee market</p>
+              <h2 id="coffee-prices-heading" className="mt-1 text-xl font-bold">Daily coffee prices</h2>
+            </div>
+            <p className="text-sm text-muted-foreground">Checked {new Date().toISOString().slice(0, 10)}</p>
+          </div>
+          <p className="mt-4 text-muted-foreground">
+            Live Coffee Board of India prices are unavailable: the official site could not be reached automatically, and no machine-readable daily report was verified.
+          </p>
+          <div className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+            {["Arabica parchment", "Arabica cherry", "Robusta parchment", "Robusta cherry"].map((label) => (
+              <div key={label} className="rounded-[var(--radius-card)] border border-border p-4">
+                <p className="text-sm font-bold">{label}</p>
+                <p className="mt-2 text-sm text-muted-foreground">Price unavailable</p>
+              </div>
+            ))}
+          </div>
+          <p className="mt-4 text-xs text-muted-foreground">Source: Coffee Board of India daily report — not retrieved. No old or invented prices are displayed.</p>
+        </section>
+
         <form className="mt-8 grid gap-4 rounded-[var(--radius-card)] border border-border bg-card p-4 sm:grid-cols-3">
           <label className="text-sm font-bold">Start<input name="start" type="date" defaultValue={start} className="mt-2 w-full rounded-[var(--radius-input)] border border-input bg-background px-4" /></label>
           <label className="text-sm font-bold">End<input name="end" type="date" defaultValue={end} className="mt-2 w-full rounded-[var(--radius-input)] border border-input bg-background px-4" /></label>
