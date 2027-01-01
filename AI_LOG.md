@@ -24,5 +24,6 @@
 - Added search, filter, sort, and pagination controls to setup and expense lists.
 - Completed core app: conditional Daily Entry fields, server validation, owner weather with Open-Meteo geolocation/town search, and owner AI assistant using server-only Gemini API key.
 - Fixed Blocks add flow to use a server action with owner/estate validation.
+- Verified the pasted Gemini key against the configured Gemini endpoint and model; it is valid. Restarted Next.js because environment changes are loaded at server startup. Added provider status/error detail to assistant failures.
 - Fixed authenticated setup-route blocking prerender errors by marking work types, workers, rates, and expenses as request-time blocking routes.
 - Blocks CRUD feature: full page with search, sort, filter, pagination; add/edit/delete modals with validation; delete confirmation with harvest entries explanation; Vitest + React Testing Library tests (2 passed); production build verified. (User request: "Run tests and npm run build, verify in browser, add short entry to AI_LOG.md")

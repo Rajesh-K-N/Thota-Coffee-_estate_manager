@@ -53,7 +53,10 @@ export async function askAssistant(question: string) {
       generationConfig: { temperature: 0.2, maxOutputTokens: 300 },
     }),
   });
-  if (!response.ok) throw new Error("AI request failed.");
+  if (!response.ok) {
+    const details = await response.text();
+    throw new Error(`AI request failed (${response.status}). ${details.slice(0, 300)}`);
+  }
   const data = await response.json();
   return data.candidates?.[0]?.content?.parts?.[0]?.text ?? "No answer was returned.";
 }
