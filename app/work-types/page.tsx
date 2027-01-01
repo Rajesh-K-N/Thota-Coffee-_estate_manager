@@ -2,8 +2,12 @@ import { requireEstateOwner } from "@/lib/owner";
 import { addWorkType } from "./actions";
 import { RoleNav } from "@/components/role-nav";
 import { DataControls } from "@/components/data-controls";
+import { connection } from "next/server";
+
+export const instant = false;
 
 export default async function WorkTypesPage() {
+  await connection();
   const { supabase, estateId } = await requireEstateOwner();
   const [{ data: workTypes, error }, { data: rates }] = await Promise.all([
     supabase.from("work_types").select("id,name,pay_basis,unit_name").eq("estate_id", estateId).order("name"),

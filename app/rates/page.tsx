@@ -1,8 +1,12 @@
 import { requireEstateOwner } from "@/lib/owner";
 import { saveEstateRates } from "./actions";
 import { RoleNav } from "@/components/role-nav";
+import { connection } from "next/server";
+
+export const instant = false;
 
 export default async function RatesPage() {
+  await connection();
   const { supabase, estateId } = await requireEstateOwner();
   const { data: rates, error } = await supabase
     .from("estate_rates")

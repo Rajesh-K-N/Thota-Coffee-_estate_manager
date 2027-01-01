@@ -2,8 +2,12 @@ import { requireEstateOwner } from "@/lib/owner";
 import { addWorker, setWorkerActive } from "./actions";
 import { RoleNav } from "@/components/role-nav";
 import { DataControls } from "@/components/data-controls";
+import { connection } from "next/server";
+
+export const instant = false;
 
 export default async function WorkersPage() {
+  await connection();
   const { supabase, estateId } = await requireEstateOwner();
   const { data: workers, error } = await supabase
     .from("workers")

@@ -2,8 +2,12 @@ import { requireEstateOwner } from "@/lib/owner";
 import { RoleNav } from "@/components/role-nav";
 import { DataControls } from "@/components/data-controls";
 import { deleteExpense, saveExpense } from "./actions";
+import { connection } from "next/server";
+
+export const instant = false;
 
 export default async function ExpensesPage() {
+  await connection();
   const { supabase, estateId } = await requireEstateOwner();
   const [expensesResult, blocksResult] = await Promise.all([
     supabase.from("expenses").select("id,spent_on,category,amount,note,block_id").eq("estate_id", estateId).order("spent_on", { ascending: false }),
