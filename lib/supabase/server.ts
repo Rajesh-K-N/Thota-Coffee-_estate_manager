@@ -1,7 +1,7 @@
 import { createServerClient as createSupabaseServerClient } from "@supabase/ssr";
 import { cookies } from "next/headers";
 
-export const createServerClient = async () => {
+export const createServerClient = async (options?: { allowCookieWrites?: boolean }) => {
   const cookieStore = await cookies();
 
   return createSupabaseServerClient(
@@ -17,9 +17,10 @@ export const createServerClient = async () => {
             cookiesToSet.forEach(({ name, value, options }) => {
               cookieStore.set(name, value, options);
             });
-          } catch {
-            // Server Components cannot set cookies; the request middleware
-            // must refresh the session instead.
+          } catch (error) {
+            if (options?.allowCookieWrites) {
+              throw error;
+            }
           }
         },
       },

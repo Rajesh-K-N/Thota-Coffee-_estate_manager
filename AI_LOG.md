@@ -1,0 +1,24 @@
+# AI Change Log
+
+## 2027-01-02
+
+- Added owner-only Work Types, Workers, and Estate Rates pages.
+- Reused the existing table/form layout and semantic design tokens.
+- Added server-side estate owner checks for page reads and mutations.
+- Work Types validates day/unit pay, unit names, and unit rates.
+- Workers are deactivated rather than deleted.
+- Estate Rates validates non-negative values and explains that changes apply only to new entries.
+- Added loading, empty, error, and validation test states.
+- Added tests for work type, worker, and estate-rate validation.
+
+## 2027-01-02 - Working application base
+
+- Fixed the broken Add Block flow by moving block reads/writes to a browser Supabase client inside the client page and removing invalid server-client imports.
+- Fixed owner/supervisor dashboard separation by reading `profiles.role` on the server; supervisors are redirected to Daily Entry and cannot see dashboard or invite-code controls.
+- Added role-aware navigation: owner pages for dashboard, daily entry, blocks, work types, workers, rates, and expenses; supervisor navigation contains Daily Entry only.
+- Added Daily Entry for date, block, picking/work/other, unit quantity, casual counts, contract attendance, and per-date workers from afar.
+- Added owner expense add, list, edit, delete, search, sort, and pagination.
+- Added owner dashboard date filtering, kg, cost, cost/kg, yield/acre, per-block metrics, pending-cost handling, and invite-code generation.
+- Kept all money data owner-only and used existing tables/policies without database changes.
+- Added loading, empty, error, and retry states across the new pages.
+- Blocks CRUD feature: full page with search, sort, filter, pagination; add/edit/delete modals with validation; delete confirmation with harvest entries explanation; Vitest + React Testing Library tests (2 passed); production build verified. (User request: "Run tests and npm run build, verify in browser, add short entry to AI_LOG.md")

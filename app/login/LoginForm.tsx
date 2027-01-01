@@ -21,7 +21,7 @@ function LoginForm() {
   return (
     <form action={formAction} className="space-y-4">
       <div>
-        <label htmlFor="email" className="block text-sm font-medium">
+        <label htmlFor="email" className="block text-sm font-bold">
           Email
         </label>
         <input
@@ -29,12 +29,12 @@ function LoginForm() {
           name="email"
           type="email"
           required
-          className="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2"
+          className="mt-2 block w-full rounded-[var(--radius-input)] border border-input bg-background px-4 text-foreground"
           placeholder="you@example.com"
         />
       </div>
       <div>
-        <label htmlFor="password" className="block text-sm font-medium">
+        <label htmlFor="password" className="block text-sm font-bold">
           Password
         </label>
         <input
@@ -42,12 +42,12 @@ function LoginForm() {
           name="password"
           type="password"
           required
-          className="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2"
+          className="mt-2 block w-full rounded-[var(--radius-input)] border border-input bg-background px-4 text-foreground"
           placeholder="••••••••"
         />
       </div>
-      {state?.error && <p className="text-red-600 text-sm">{state.error}</p>}
-      <Button type="submit" disabled={pending}>
+      {state?.error && <p className="text-sm font-bold text-destructive">{state.error}</p>}
+      <Button type="submit" disabled={pending} className="w-full">
         {pending ? "Signing in..." : "Sign In"}
       </Button>
     </form>

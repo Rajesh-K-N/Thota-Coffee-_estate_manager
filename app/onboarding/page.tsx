@@ -28,11 +28,12 @@ export default async function OnboardingPage() {
   }
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-gray-50">
-      <div className="w-full max-w-md space-y-8 rounded-md bg-white p-6 shadow">
-        <h2 className="text-center text-2xl font-bold">Set Up Your Estate</h2>
-        <p className="text-center text-sm">
-          Join an existing estate or create your own
+    <main className="flex min-h-screen items-center justify-center px-4 py-10 bg-background">
+      <section className="w-full max-w-lg rounded-[var(--radius-card)] border border-border bg-card p-6 sm:p-8">
+        <p className="font-mono text-xs font-bold uppercase tracking-widest text-primary">Estate setup</p>
+        <h1 className="mt-2 text-3xl font-bold">Set Up Your Estate</h1>
+        <p className="mt-2 text-sm text-muted-foreground">
+          Track your daily harvest and monitor block productivity
         </p>
 
         <form action={async (formData: FormData) => {
@@ -57,9 +58,9 @@ export default async function OnboardingPage() {
             }
           }
           redirect("/onboarding");
-        }} className="space-y-4">
+        }} className="mt-8 space-y-5">
           <div>
-            <label htmlFor="name" className="block text-sm font-medium">
+            <label htmlFor="name" className="block text-sm font-bold">
               Your Name
             </label>
             <input
@@ -67,12 +68,12 @@ export default async function OnboardingPage() {
               name="name"
               type="text"
               required
-              className="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2"
+              className="mt-2 block w-full rounded-[var(--radius-input)] border border-input bg-background px-4 text-foreground"
               placeholder="John Doe"
             />
           </div>
           <div>
-            <label htmlFor="code" className="block text-sm font-medium">
+            <label htmlFor="code" className="block text-sm font-bold">
               Estate Invite Code
             </label>
             <input
@@ -80,19 +81,19 @@ export default async function OnboardingPage() {
               name="code"
               type="text"
               required
-              className="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2"
+              className="mt-2 block w-full rounded-[var(--radius-input)] border border-input bg-background px-4 text-foreground"
               placeholder="ABC123"
             />
           </div>
-          <Button type="submit">Join Estate</Button>
+          <Button type="submit" className="w-full">Join Estate</Button>
         </form>
 
-        <div className="relative my-4">
+        <div className="relative my-6">
           <div className="absolute inset-0 flex items-center">
-            <div className="w-full border-t border-gray-300" />
+            <div className="w-full border-t border-border" />
           </div>
           <div className="relative flex justify-center text-sm">
-            <span className="bg-white px-2 text-gray-500">or</span>
+            <span className="bg-card px-3 text-muted-foreground">or</span>
           </div>
         </div>
 
@@ -131,11 +132,11 @@ export default async function OnboardingPage() {
         }}>
           <input type="hidden" name="name" value="John Doe" />
           <input type="hidden" name="landType" value="patches" />
-          <Button type="submit" variant="outline" className="w-full text-white">
+          <Button type="submit" variant="outline" className="w-full">
             Create New Estate
           </Button>
         </form>
-      </div>
-    </div>
+      </section>
+    </main>
   );
 }

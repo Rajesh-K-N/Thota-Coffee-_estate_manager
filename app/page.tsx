@@ -3,26 +3,23 @@ import Link from "next/link";
 
 export default function Home() {
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="text-4xl font-bold text-black dark:text-zinc-50">
-            THOTA Coffee Estate Manager
-          </h1>
-          <p className="max-w-md text-lg text-zinc-600 dark:text-zinc-400">
-            Your complete solution for managing coffee estates, tracking production,
-            and optimizing operations.
-          </p>
-          <div className="flex flex-col sm:flex-row gap-4 w-full sm:w-auto">
-            <Link href="/login">
-              <Button>Sign In</Button>
-            </Link>
-            <Link href="/signup">
-              <Button variant="outline">Sign Up</Button>
-            </Link>
-          </div>
+    <main className="flex min-h-screen flex-col items-center justify-center px-4 py-10 bg-background">
+      <section className="w-full max-w-xl text-center">
+        <h1 className="font-display text-4xl font-bold leading-tight tracking-tight sm:text-5xl mb-4">
+          THOTA Coffee Estate
+        </h1>
+        <p className="mt-2 text-lg leading-relaxed text-muted-foreground mb-8 max-w-2xl mx-auto">
+          Track your estate's daily harvest, monitor block productivity, and manage your coffee production from seed to cup.
+        </p>
+        <div className="mt-8 flex w-full flex-col gap-3 sm:flex-row sm:justify-center">
+          <Link href="/login" className="w-full sm:w-auto">
+            <Button className="w-full">Sign In</Button>
+          </Link>
+          <Link href="/signup" className="w-full sm:w-auto">
+            <Button variant="outline" className="w-full">Sign Up</Button>
+          </Link>
         </div>
-      </main>
-    </div>
+      </section>
+    </main>
   );
 }

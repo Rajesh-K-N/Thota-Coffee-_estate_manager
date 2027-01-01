@@ -30,7 +30,7 @@ export async function signIn(prevState: unknown, formData: FormData) {
 
   const { data: profile, error: profileError } = await supabase
     .from("profiles")
-    .select("estate_id")
+    .select("estate_id, role")
     .eq("id", user.id)
     .maybeSingle();
 
@@ -40,6 +40,10 @@ export async function signIn(prevState: unknown, formData: FormData) {
 
   return {
     success: true,
-    redirectTo: profile?.estate_id ? "/dashboard" : "/onboarding",
+    redirectTo: profile?.estate_id
+      ? profile.role === "supervisor"
+        ? "/daily-entry"
+        : "/dashboard"
+      : "/onboarding",
   };
 }

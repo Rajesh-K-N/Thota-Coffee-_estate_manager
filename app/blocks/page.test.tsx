@@ -1,0 +1,27 @@
+import { describe, expect, it, vi } from "vitest";
+import { render, screen } from "@testing-library/react";
+import { BlocksPage } from "./page";
+
+vi.mock("@supabase/ssr", () => ({
+  createBrowserClient: () => ({
+    from: () => ({
+      select: () => ({
+        eq: () => ({
+          order: () => Promise.resolve({ data: [], error: null }),
+        }),
+      }),
+    }),
+  }),
+}));
+
+describe("BlocksPage", () => {
+  it("renders the blocks page header", () => {
+    render(<BlocksPage estateId="test-estate-1" />);
+    expect(screen.getByText("My Estate Blocks")).not.toBeNull();
+  });
+
+  it("renders the add block button", () => {
+    render(<BlocksPage estateId="test-estate-1" />);
+    expect(screen.getByRole("button", { name: /add block/i })).not.toBeNull();
+  });
+});

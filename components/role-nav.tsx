@@ -1,0 +1,24 @@
+import Link from "next/link";
+
+const ownerLinks = [
+  ["/dashboard", "Dashboard"],
+  ["/daily-entry", "Daily entry"],
+  ["/blocks", "Blocks"],
+  ["/work-types", "Work types"],
+  ["/workers", "Workers"],
+  ["/rates", "Rates"],
+  ["/expenses", "Expenses"],
+];
+
+export function RoleNav({ role }: { role: "owner" | "supervisor" }) {
+  const links = role === "owner" ? ownerLinks : [["/daily-entry", "Daily entry"]];
+  return (
+    <nav className="flex gap-2 overflow-x-auto border-b border-border bg-card p-3" aria-label="Main navigation">
+      {links.map(([href, label]) => (
+        <Link key={href} href={href} className="min-h-12 shrink-0 rounded-[var(--radius-button)] px-4 py-3 text-sm font-bold hover:bg-muted">
+          {label}
+        </Link>
+      ))}
+    </nav>
+  );
+}

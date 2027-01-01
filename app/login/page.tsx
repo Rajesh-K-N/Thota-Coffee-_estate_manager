@@ -2,17 +2,21 @@ import LoginForm from "./LoginForm";
 
 export default function LoginPage() {
   return (
-    <div className="flex min-h-screen items-center justify-center bg-gray-50">
-      <div className="w-full max-w-md space-y-8 rounded-md bg-white p-6 shadow">
-        <h2 className="text-center text-2xl font-bold">Sign In</h2>
+    <main className="flex min-h-screen items-center justify-center px-4 py-10 bg-background">
+      <section className="w-full max-w-md rounded-[var(--radius-card)] border border-border bg-card p-6 sm:p-8">
+        <p className="font-mono text-xs font-bold uppercase tracking-widest text-primary">THOTA</p>
+        <h1 className="mt-2 text-3xl font-bold">Sign In</h1>
+        <p className="mt-2 text-sm text-muted-foreground">Access your estate's fields.</p>
+        <div className="mt-8">
         <LoginForm />
-        <p className="text-center text-sm">
+        </div>
+        <p className="mt-6 text-center text-sm text-muted-foreground">
           Don't have an account?{" "}
-          <a href="/signup" className="text-blue-600 hover:underline">
+          <a href="/signup" className="inline-flex min-h-12 items-center font-bold text-primary underline-offset-4 hover:underline">
             Sign up
           </a>
         </p>
-      </div>
-    </div>
+      </section>
+    </main>
   );
 }
