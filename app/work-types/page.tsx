@@ -51,7 +51,7 @@ export default async function WorkTypesPage() {
 
         <div className="mt-8 overflow-x-auto rounded-[var(--radius-card)] border border-border bg-card">
           {workTypes?.length ? (
-            <DataControls rows={workTypes} searchableKeys={["name", "pay_basis", "unit_name"]}>
+            <DataControls rows={workTypes} searchableKeys={["name", "pay_basis", "unit_name"]} filterKey="pay_basis" filterOptions={[{ value: "day", label: "Day" }, { value: "unit", label: "Unit" }]}>
               {(pageRows) => (
             <table className="w-full">
               <thead>

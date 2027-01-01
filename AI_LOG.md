@@ -21,4 +21,5 @@
 - Added owner dashboard date filtering, kg, cost, cost/kg, yield/acre, per-block metrics, pending-cost handling, and invite-code generation.
 - Kept all money data owner-only and used existing tables/policies without database changes.
 - Added loading, empty, error, and retry states across the new pages.
+- Added search, filter, sort, and pagination controls to setup and expense lists.
 - Blocks CRUD feature: full page with search, sort, filter, pagination; add/edit/delete modals with validation; delete confirmation with harvest entries explanation; Vitest + React Testing Library tests (2 passed); production build verified. (User request: "Run tests and npm run build, verify in browser, add short entry to AI_LOG.md")

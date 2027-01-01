@@ -34,7 +34,7 @@ export default async function WorkersPage() {
 
         <div className="mt-8 overflow-x-auto rounded-[var(--radius-card)] border border-border bg-card">
           {workers?.length ? (
-            <DataControls rows={workers} searchableKeys={["name", "active"]}>
+            <DataControls rows={workers} searchableKeys={["name", "active"]} filterKey="active" filterOptions={[{ value: "true", label: "Active" }, { value: "false", label: "Inactive" }]}>
               {(pageRows) => (
             <table className="w-full">
               <thead>

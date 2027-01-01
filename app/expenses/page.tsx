@@ -31,7 +31,7 @@ export default async function ExpensesPage() {
 
         <div className="mt-8 overflow-x-auto rounded-[var(--radius-card)] border border-border bg-card">
           {expenses.length ? (
-            <DataControls rows={expenses} searchableKeys={["spent_on", "category", "amount", "note"]}>
+            <DataControls rows={expenses} searchableKeys={["spent_on", "category", "amount", "note"]} filterKey="category" filterOptions={[...new Set(expenses.map((expense) => expense.category))].map((category) => ({ value: category, label: category }))}>
               {(pageRows) => (
                 <table className="w-full">
                   <thead><tr className="border-b border-border text-left text-muted-foreground"><th className="p-4">Date</th><th className="p-4">Category</th><th className="p-4">Amount</th><th className="p-4">Note</th><th className="p-4">Actions</th></tr></thead>
@@ -47,6 +47,10 @@ export default async function ExpensesPage() {
                               <input name="spent_on" type="date" defaultValue={expense.spent_on} required className="w-full rounded-[var(--radius-input)] border border-input bg-background px-3" />
                               <input name="category" defaultValue={expense.category} required className="w-full rounded-[var(--radius-input)] border border-input bg-background px-3" />
                               <input name="amount" type="number" min="0" step="0.01" defaultValue={expense.amount} required className="w-full rounded-[var(--radius-input)] border border-input bg-background px-3" />
+                              <select name="block_id" defaultValue={expense.block_id ?? ""} className="w-full rounded-[var(--radius-input)] border border-input bg-background px-3">
+                                <option value="">Whole estate</option>
+                                {blocks.map((block) => <option key={block.id} value={block.id}>{block.name}</option>)}
+                              </select>
                               <input name="note" defaultValue={expense.note ?? ""} className="w-full rounded-[var(--radius-input)] border border-input bg-background px-3" />
                               <button className="min-h-12 rounded-[var(--radius-button)] bg-primary px-4 font-bold text-primary-foreground">Save</button>
                             </form>

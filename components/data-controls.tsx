@@ -6,27 +6,34 @@ export function DataControls<T extends Record<string, unknown>>({
   rows,
   children,
   searchableKeys,
+  filterKey,
+  filterOptions,
 }: {
   rows: T[];
   children: (pageRows: T[]) => React.ReactNode;
   searchableKeys: (keyof T)[];
+  filterKey?: keyof T;
+  filterOptions?: { value: string; label: string }[];
 }) {
   const [query, setQuery] = useState("");
+  const [filter, setFilter] = useState("all");
   const [page, setPage] = useState(1);
   const [sortKey, setSortKey] = useState<keyof T | "">("");
   const [ascending, setAscending] = useState(true);
   const pageSize = 10;
 
   const filtered = useMemo(() => {
-    const result = rows.filter((row) =>
-      searchableKeys.some((key) => String(row[key] ?? "").toLowerCase().includes(query.toLowerCase()))
-    );
+    const result = rows.filter((row) => {
+      const matchesSearch = searchableKeys.some((key) => String(row[key] ?? "").toLowerCase().includes(query.toLowerCase()));
+      const matchesFilter = !filterKey || filter === "all" || String(row[filterKey]) === filter;
+      return matchesSearch && matchesFilter;
+    });
     if (!sortKey) return result;
     return [...result].sort((a, b) => {
       const comparison = String(a[sortKey] ?? "").localeCompare(String(b[sortKey] ?? ""));
       return ascending ? comparison : -comparison;
     });
-  }, [rows, query, sortKey, ascending, searchableKeys]);
+  }, [rows, query, filter, sortKey, ascending, searchableKeys, filterKey]);
 
   const pages = Math.max(1, Math.ceil(filtered.length / pageSize));
   const pageRows = filtered.slice((page - 1) * pageSize, page * pageSize);
@@ -41,6 +48,17 @@ export function DataControls<T extends Record<string, unknown>>({
           aria-label="Search"
           className="min-h-12 flex-1 rounded-[var(--radius-input)] border border-input bg-background px-4"
         />
+        {filterKey && filterOptions && (
+          <select
+            value={filter}
+            onChange={(event) => { setFilter(event.target.value); setPage(1); }}
+            aria-label="Filter"
+            className="min-h-12 rounded-[var(--radius-input)] border border-input bg-background px-4"
+          >
+            <option value="all">All</option>
+            {filterOptions.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
+          </select>
+        )}
         <select
           value={String(sortKey)}
           onChange={(event) => setSortKey(event.target.value as keyof T)}
