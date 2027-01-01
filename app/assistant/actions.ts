@@ -9,6 +9,10 @@ export async function askAssistant(question: string) {
   const cleanQuestion = question.trim().slice(0, 500);
   if (!cleanQuestion) throw new Error("Enter a question.");
 
+  if (/^(hey|hi|hello|hiya|good (morning|afternoon|evening))[\s!.,]*$/i.test(cleanQuestion)) {
+    return "Hi! I can help explain estate totals, weekly production, costs, and whether the available records are sufficient.";
+  }
+
   const now = Date.now();
   const bucket = requests.get(user.id);
   if (bucket && bucket.resetAt > now && bucket.count >= 10) {
@@ -45,7 +49,8 @@ export async function askAssistant(question: string) {
 
   const key = process.env.GEMINI_API_KEY;
   if (!key) throw new Error("GEMINI_API_KEY is not configured.");
-  const response = await fetch("https://generativelanguage.googleapis.com/v1beta/models/gemini-helium:generateContent", {
+  const model = process.env.GEMINI_MODEL?.trim() || "gemini-helium";
+  const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`, {
     method: "POST",
     headers: { "Content-Type": "application/json", "x-goog-api-key": key },
     body: JSON.stringify({
@@ -58,5 +63,9 @@ export async function askAssistant(question: string) {
     throw new Error(`AI request failed (${response.status}). ${details.slice(0, 300)}`);
   }
   const data = await response.json();
-  return data.candidates?.[0]?.content?.parts?.[0]?.text ?? "No answer was returned.";
+  const reply = data.candidates?.flatMap((candidate: { content?: { parts?: { text?: string }[] } }) =>
+    candidate.content?.parts?.map((part) => part.text).filter(Boolean) ?? []
+  ).join("\n").trim();
+  if (!reply) throw new Error("The assistant returned no reply. Please try again.");
+  return reply;
 }
