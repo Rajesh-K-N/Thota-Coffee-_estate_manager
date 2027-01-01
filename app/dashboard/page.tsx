@@ -1,7 +1,8 @@
-import { requireEstateOwner } from "@/lib/owner";
+import { requireEstateMember } from "@/lib/owner";
 import { RoleNav } from "@/components/role-nav";
 import { createInviteCode, signOut } from "./actions";
 import { connection } from "next/server";
+import { redirect } from "next/navigation";
 
 type Search = Promise<{ start?: string; end?: string; code?: string }>;
 
@@ -53,7 +54,8 @@ async function fetchUsdToInr(): Promise<ExchangeRateApi | null> {
 
 export default async function DashboardPage({ searchParams }: { searchParams: Search }) {
   await connection();
-  const { supabase, estateId } = await requireEstateOwner();
+  const { supabase, estateId, role } = await requireEstateMember();
+  if (role !== "owner") redirect("/daily-entry");
   const params = await searchParams;
   const start = params.start ?? new Date(new Date().getFullYear(), new Date().getMonth(), 1).toISOString().slice(0, 10);
   const end = params.end ?? new Date().toISOString().slice(0, 10);
