@@ -7,12 +7,36 @@ type Search = Promise<{ start?: string; end?: string; code?: string }>;
 
 export const instant = false;
 
+type CoffeePriceApi = {
+  meta?: { computed_at?: string; dataset_updated?: string };
+  gcci?: { value?: number; base_year?: number };
+  gccp?: { value_usd?: number; monthly_avg_usd?: number };
+  attribution?: string;
+};
+
+async function fetchCoffeePrices(): Promise<CoffeePriceApi | null> {
+  try {
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 10_000);
+    const response = await fetch("https://coffeeconsumerprice.com/public-api/v1/", {
+      cache: "no-store",
+      signal: controller.signal,
+    });
+    clearTimeout(timeout);
+    if (!response.ok) return null;
+    return await response.json();
+  } catch {
+    return null;
+  }
+}
+
 export default async function DashboardPage({ searchParams }: { searchParams: Search }) {
   await connection();
   const { supabase, estateId } = await requireEstateOwner();
   const params = await searchParams;
   const start = params.start ?? new Date(new Date().getFullYear(), new Date().getMonth(), 1).toISOString().slice(0, 10);
   const end = params.end ?? new Date().toISOString().slice(0, 10);
+  const coffeePrices = await fetchCoffeePrices();
 
   const [entriesResult, costsResult, attendanceResult, blocksResult, dayRecordsResult, dayCostsResult, expensesResult] = await Promise.all([
     supabase.from("entries").select("id,entry_date,block_id,is_picking,work_type_id,kg_picked,quantity,casual_full,casual_half").eq("estate_id", estateId).gte("entry_date", start).lte("entry_date", end),
@@ -97,18 +121,35 @@ export default async function DashboardPage({ searchParams }: { searchParams: Se
             </div>
             <p className="text-sm text-muted-foreground">Checked {new Date().toISOString().slice(0, 10)}</p>
           </div>
-          <p className="mt-4 text-muted-foreground">
-            Live Coffee Board of India prices are unavailable: the official site could not be reached automatically, and no machine-readable daily report was verified.
-          </p>
-          <div className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-            {["Arabica parchment", "Arabica cherry", "Robusta parchment", "Robusta cherry"].map((label) => (
-              <div key={label} className="rounded-[var(--radius-card)] border border-border p-4">
-                <p className="text-sm font-bold">{label}</p>
-                <p className="mt-2 text-sm text-muted-foreground">Price unavailable</p>
+          {coffeePrices ? (
+            <>
+              <div className="mt-5 grid gap-3 sm:grid-cols-3">
+                <div className="rounded-[var(--radius-card)] border border-border p-4">
+                  <p className="text-sm font-bold">Global coffee consumer price</p>
+                  <p className="mt-2 text-2xl font-bold">${coffeePrices.gccp?.value_usd?.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 4 }) ?? "Unavailable"}</p>
+                  <p className="mt-1 text-xs text-muted-foreground">USD consumer price</p>
+                </div>
+                <div className="rounded-[var(--radius-card)] border border-border p-4">
+                  <p className="text-sm font-bold">Monthly average</p>
+                  <p className="mt-2 text-2xl font-bold">${coffeePrices.gccp?.monthly_avg_usd?.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 4 }) ?? "Unavailable"}</p>
+                  <p className="mt-1 text-xs text-muted-foreground">USD consumer price</p>
+                </div>
+                <div className="rounded-[var(--radius-card)] border border-border p-4">
+                  <p className="text-sm font-bold">GCCI</p>
+                  <p className="mt-2 text-2xl font-bold">{coffeePrices.gcci?.value?.toLocaleString(undefined, { maximumFractionDigits: 2 }) ?? "Unavailable"}</p>
+                  <p className="mt-1 text-xs text-muted-foreground">Base year {coffeePrices.gcci?.base_year ?? "—"}</p>
+                </div>
               </div>
-            ))}
-          </div>
-          <p className="mt-4 text-xs text-muted-foreground">Source: Coffee Board of India daily report — not retrieved. No old or invented prices are displayed.</p>
+              <p className="mt-4 text-xs text-muted-foreground">
+                Source: {coffeePrices.attribution ?? "GCCP Public API"} · Dataset updated {coffeePrices.meta?.dataset_updated ?? "not provided"} · Retrieved {coffeePrices.meta?.computed_at ?? "now"}
+              </p>
+            </>
+          ) : (
+            <>
+              <p className="mt-4 text-muted-foreground">Live coffee price data is currently unavailable. No old or invented prices are shown.</p>
+              <p className="mt-2 text-xs text-muted-foreground">Source: GCCP Public API · Request failed or timed out.</p>
+            </>
+          )}
         </section>
 
         <form className="mt-8 grid gap-4 rounded-[var(--radius-card)] border border-border bg-card p-4 sm:grid-cols-3">
