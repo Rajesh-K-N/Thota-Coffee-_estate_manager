@@ -1,6 +1,8 @@
 "use server";
 
 import { createServerClient } from "@/lib/supabase/server";
+import { requireEstateOwner } from "@/lib/owner";
+import { revalidatePath } from "next/cache";
 
 export async function getBlocks(estateId: string) {
   const supabase = await createServerClient();
@@ -18,15 +20,17 @@ export async function addBlock(
   acres: number,
   coffeeType: string | null
 ) {
-  const supabase = await createServerClient();
-  const { error } = await supabase.rpc("add_block", {
-    p_estate_id: estateId,
-    p_name: name,
-    p_acres: acres,
-    p_coffee_type: coffeeType,
+  const owner = await requireEstateOwner();
+  if (estateId !== owner.estateId) throw new Error("Estate mismatch.");
+  const { error } = await owner.supabase.from("blocks").insert({
+    estate_id: estateId,
+    name: name.trim(),
+    acres,
+    coffee_type: coffeeType,
   });
 
   if (error) throw error;
+  revalidatePath("/blocks");
 }
 
 export async function updateBlock(

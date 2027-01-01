@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from "react";
 
-export function DataControls<T extends Record<string, unknown>>({
+export function DataControls<T extends object>({
   rows,
   children,
   searchableKeys,
@@ -24,13 +24,13 @@ export function DataControls<T extends Record<string, unknown>>({
 
   const filtered = useMemo(() => {
     const result = rows.filter((row) => {
-      const matchesSearch = searchableKeys.some((key) => String(row[key] ?? "").toLowerCase().includes(query.toLowerCase()));
-      const matchesFilter = !filterKey || filter === "all" || String(row[filterKey]) === filter;
+      const matchesSearch = searchableKeys.some((key) => String((row as Record<string, unknown>)[key as string] ?? "").toLowerCase().includes(query.toLowerCase()));
+      const matchesFilter = !filterKey || filter === "all" || String((row as Record<string, unknown>)[filterKey as string]) === filter;
       return matchesSearch && matchesFilter;
     });
     if (!sortKey) return result;
     return [...result].sort((a, b) => {
-      const comparison = String(a[sortKey] ?? "").localeCompare(String(b[sortKey] ?? ""));
+      const comparison = String((a as Record<string, unknown>)[sortKey as string] ?? "").localeCompare(String((b as Record<string, unknown>)[sortKey as string] ?? ""));
       return ascending ? comparison : -comparison;
     });
   }, [rows, query, filter, sortKey, ascending, searchableKeys, filterKey]);

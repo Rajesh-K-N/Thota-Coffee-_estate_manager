@@ -2,6 +2,7 @@
 
 import { requireEstateMember } from "@/lib/owner";
 import { revalidatePath } from "next/cache";
+import { validateDailyEntryInput } from "@/lib/daily-entry-validation";
 
 export async function saveDailyEntry(formData: FormData) {
   const { supabase, estateId, user } = await requireEstateMember();
@@ -18,17 +19,19 @@ export async function saveDailyEntry(formData: FormData) {
 
   if (!entryDate || !blockId) throw new Error("Date and block are required.");
   if (casualFull < 0 || casualHalf < 0 || workersFromAfar < 0) throw new Error("Counts cannot be negative.");
-  if (kind === "picking" && (!kgPicked || Number(kgPicked) < 0)) throw new Error("Kilograms are required.");
-  if (kind === "work" && !workTypeId) throw new Error("Work type is required.");
-  if (kind === "other" && !note.trim()) throw new Error("Description is required.");
-
   const workType = kind === "work"
     ? await supabase.from("work_types").select("pay_basis").eq("id", workTypeId).eq("estate_id", estateId).single()
     : null;
   if (workType?.error) throw workType.error;
-  if (workType?.data.pay_basis === "unit" && (!quantity || Number(quantity) < 0)) {
-    throw new Error("Quantity is required for unit-based work.");
-  }
+  const validationError = validateDailyEntryInput({
+    kind,
+    kgPicked,
+    workTypeId,
+    quantity,
+    note,
+    payBasis: workType?.data.pay_basis,
+  });
+  if (validationError) throw new Error(validationError);
 
   const { data: entry, error } = await supabase
     .from("entries")

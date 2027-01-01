@@ -8,6 +8,8 @@ const ownerLinks = [
   ["/workers", "Workers"],
   ["/rates", "Rates"],
   ["/expenses", "Expenses"],
+  ["/weather", "Weather"],
+  ["/assistant", "AI assistant"],
 ];
 
 export function RoleNav({ role }: { role: "owner" | "supervisor" }) {

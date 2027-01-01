@@ -44,7 +44,11 @@ export async function proxy(request: NextRequest) {
     pathname === "/daily-entry" ||
     pathname.startsWith("/daily-entry/") ||
     pathname === "/expenses" ||
-    pathname.startsWith("/expenses/");
+    pathname.startsWith("/expenses/") ||
+    pathname === "/weather" ||
+    pathname.startsWith("/weather/") ||
+    pathname === "/assistant" ||
+    pathname.startsWith("/assistant/");
 
   if (protectedPath && !user) {
     const loginUrl = request.nextUrl.clone();
@@ -65,5 +69,7 @@ export const config = {
     "/rates/:path*",
     "/daily-entry/:path*",
     "/expenses/:path*",
+    "/weather/:path*",
+    "/assistant/:path*",
   ],
 };

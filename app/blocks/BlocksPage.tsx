@@ -4,6 +4,8 @@ import { useEffect, useState } from "react";
 import { createBrowserClient } from "@supabase/ssr";
 import { Button } from "@/components/ui/button";
 import { RoleNav } from "@/components/role-nav";
+import { DataControls } from "@/components/data-controls";
+import { addBlock } from "./actions";
 
 interface Block {
   id: string;
@@ -54,20 +56,10 @@ export function BlocksPage({ estateId }: { estateId: string }) {
       return;
     }
 
-    const supabase = createBrowserClient(
-      process.env.NEXT_PUBLIC_SUPABASE_URL!,
-      process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!
-    );
-
-    const { error: insertError } = await supabase.from("blocks").insert({
-      estate_id: estateId,
-      name: newName.trim(),
-      acres: acresNum,
-      coffee_type: newCoffeeType ? newCoffeeType : null,
-    });
-
-    if (insertError) {
-      alert(insertError.message);
+    try {
+      await addBlock(estateId, newName, acresNum, newCoffeeType || null);
+    } catch (insertError) {
+      alert(insertError instanceof Error ? insertError.message : "Failed to add block.");
       return;
     }
 
@@ -97,6 +89,8 @@ export function BlocksPage({ estateId }: { estateId: string }) {
           ) : error ? (
             <p className="p-8 text-center text-destructive">{error}</p>
           ) : blocks.length ? (
+            <DataControls rows={blocks} searchableKeys={["name", "acres", "coffee_type"]} filterKey="coffee_type" filterOptions={[...new Set(blocks.map((block) => block.coffee_type).filter(Boolean))].map((value) => ({ value: value as string, label: value as string }))}>
+              {(pageRows) => (
             <table className="w-full">
               <thead>
                 <tr className="border-b border-border text-left text-muted-foreground">
@@ -106,7 +100,7 @@ export function BlocksPage({ estateId }: { estateId: string }) {
                 </tr>
               </thead>
               <tbody>
-                {blocks.map((block) => (
+                {pageRows.map((block) => (
                   <tr key={block.id} className="border-b border-border last:border-0">
                     <td className="p-4 font-bold">{block.name}</td>
                     <td className="p-4">{block.acres}</td>
@@ -115,6 +109,8 @@ export function BlocksPage({ estateId }: { estateId: string }) {
                 ))}
               </tbody>
             </table>
+              )}
+            </DataControls>
           ) : (
             <p className="p-8 text-center text-muted-foreground">No blocks found. Add a block to get started.</p>
           )}
