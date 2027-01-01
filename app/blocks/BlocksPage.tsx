@@ -89,28 +89,7 @@ export function BlocksPage({ estateId }: { estateId: string }) {
           ) : error ? (
             <p className="p-8 text-center text-destructive">{error}</p>
           ) : blocks.length ? (
-            <DataControls rows={blocks} searchableKeys={["name", "acres", "coffee_type"]} filterKey="coffee_type" filterOptions={[...new Set(blocks.map((block) => block.coffee_type).filter(Boolean))].map((value) => ({ value: value as string, label: value as string }))}>
-              {(pageRows) => (
-            <table className="w-full">
-              <thead>
-                <tr className="border-b border-border text-left text-muted-foreground">
-                  <th className="p-4">Name</th>
-                  <th className="p-4">Acres</th>
-                  <th className="p-4">Coffee type</th>
-                </tr>
-              </thead>
-              <tbody>
-                {pageRows.map((block) => (
-                  <tr key={block.id} className="border-b border-border last:border-0">
-                    <td className="p-4 font-bold">{block.name}</td>
-                    <td className="p-4">{block.acres}</td>
-                    <td className="p-4">{block.coffee_type ?? "—"}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-              )}
-            </DataControls>
+            <DataControls rows={blocks as unknown as Record<string, unknown>[]} kind="blocks" searchableKeys={["name", "acres", "coffee_type"]} filterKey="coffee_type" filterOptions={[...new Set(blocks.map((block) => block.coffee_type).filter(Boolean))].map((value) => ({ value: value as string, label: value as string }))} />
           ) : (
             <p className="p-8 text-center text-muted-foreground">No blocks found. Add a block to get started.</p>
           )}

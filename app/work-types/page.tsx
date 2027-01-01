@@ -55,30 +55,7 @@ export default async function WorkTypesPage() {
 
         <div className="mt-8 overflow-x-auto rounded-[var(--radius-card)] border border-border bg-card">
           {workTypes?.length ? (
-            <DataControls rows={workTypes} searchableKeys={["name", "pay_basis", "unit_name"]} filterKey="pay_basis" filterOptions={[{ value: "day", label: "Day" }, { value: "unit", label: "Unit" }]}>
-              {(pageRows) => (
-            <table className="w-full">
-              <thead>
-                <tr className="border-b border-border text-left text-sm text-muted-foreground">
-                  <th className="p-4">Name</th>
-                  <th className="p-4">Pay basis</th>
-                  <th className="p-4">Unit</th>
-                  <th className="p-4">Rate</th>
-                </tr>
-              </thead>
-              <tbody>
-                {pageRows.map((workType) => (
-                  <tr key={workType.id} className="border-b border-border last:border-0">
-                    <td className="p-4 font-bold">{workType.name}</td>
-                    <td className="p-4">{workType.pay_basis === "day" ? "Day" : "Unit"}</td>
-                    <td className="p-4">{workType.unit_name ?? "—"}</td>
-                    <td className="p-4">{workType.pay_basis === "unit" ? ratesByWorkType.get(workType.id) ?? "Missing" : "Estate rate"}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-              )}
-            </DataControls>
+            <DataControls rows={workTypes as unknown as Record<string, unknown>[]} kind="work-types" searchableKeys={["name", "pay_basis", "unit_name"]} filterKey="pay_basis" filterOptions={[{ value: "day", label: "Day" }, { value: "unit", label: "Unit" }]} rates={Object.fromEntries(ratesByWorkType)} />
           ) : (
             <p className="p-8 text-center text-muted-foreground">No work types yet. Add one to get started.</p>
           )}

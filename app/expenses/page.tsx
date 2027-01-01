@@ -35,38 +35,7 @@ export default async function ExpensesPage() {
 
         <div className="mt-8 overflow-x-auto rounded-[var(--radius-card)] border border-border bg-card">
           {expenses.length ? (
-            <DataControls rows={expenses} searchableKeys={["spent_on", "category", "amount", "note"]} filterKey="category" filterOptions={[...new Set(expenses.map((expense) => expense.category))].map((category) => ({ value: category, label: category }))}>
-              {(pageRows) => (
-                <table className="w-full">
-                  <thead><tr className="border-b border-border text-left text-muted-foreground"><th className="p-4">Date</th><th className="p-4">Category</th><th className="p-4">Amount</th><th className="p-4">Note</th><th className="p-4">Actions</th></tr></thead>
-                  <tbody>
-                    {pageRows.map((expense) => (
-                      <tr key={expense.id} className="border-b border-border last:border-0">
-                        <td className="p-4">{expense.spent_on}</td><td className="p-4">{expense.category}</td><td className="p-4">{expense.amount}</td><td className="p-4">{expense.note ?? "—"}</td>
-                        <td className="p-4">
-                          <details>
-                            <summary className="min-h-12 cursor-pointer px-2 py-3 font-bold">Edit</summary>
-                            <form action={saveExpense} className="mt-3 space-y-3">
-                              <input type="hidden" name="id" value={expense.id} />
-                              <input name="spent_on" type="date" defaultValue={expense.spent_on} required className="w-full rounded-[var(--radius-input)] border border-input bg-background px-3" />
-                              <input name="category" defaultValue={expense.category} required className="w-full rounded-[var(--radius-input)] border border-input bg-background px-3" />
-                              <input name="amount" type="number" min="0" step="0.01" defaultValue={expense.amount} required className="w-full rounded-[var(--radius-input)] border border-input bg-background px-3" />
-                              <select name="block_id" defaultValue={expense.block_id ?? ""} className="w-full rounded-[var(--radius-input)] border border-input bg-background px-3">
-                                <option value="">Whole estate</option>
-                                {blocks.map((block) => <option key={block.id} value={block.id}>{block.name}</option>)}
-                              </select>
-                              <input name="note" defaultValue={expense.note ?? ""} className="w-full rounded-[var(--radius-input)] border border-input bg-background px-3" />
-                              <button className="min-h-12 rounded-[var(--radius-button)] bg-primary px-4 font-bold text-primary-foreground">Save</button>
-                            </form>
-                          </details>
-                          <form action={deleteExpense}><input type="hidden" name="id" value={expense.id} /><button className="mt-2 min-h-12 rounded-[var(--radius-button)] border border-destructive px-4 font-bold text-destructive">Delete</button></form>
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              )}
-            </DataControls>
+            <DataControls rows={expenses as unknown as Record<string, unknown>[]} kind="expenses" searchableKeys={["spent_on", "category", "amount", "note"]} filterKey="category" filterOptions={[...new Set(expenses.map((expense) => expense.category))].map((category) => ({ value: category, label: category }))} />
           ) : <p className="p-8 text-center text-muted-foreground">No expenses yet.</p>}
         </div>
       </section>
