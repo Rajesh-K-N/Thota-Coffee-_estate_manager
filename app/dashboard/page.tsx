@@ -14,11 +14,32 @@ type CoffeePriceApi = {
   attribution?: string;
 };
 
+type ExchangeRateApi = {
+  date?: string;
+  rates?: { INR?: number };
+};
+
 async function fetchCoffeePrices(): Promise<CoffeePriceApi | null> {
   try {
     const controller = new AbortController();
     const timeout = setTimeout(() => controller.abort(), 10_000);
     const response = await fetch("https://coffeeconsumerprice.com/public-api/v1/", {
+      cache: "no-store",
+      signal: controller.signal,
+    });
+    clearTimeout(timeout);
+    if (!response.ok) return null;
+    return await response.json();
+  } catch {
+    return null;
+  }
+}
+
+async function fetchUsdToInr(): Promise<ExchangeRateApi | null> {
+  try {
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 10_000);
+    const response = await fetch("https://api.frankfurter.dev/v1/latest?from=USD&to=INR", {
       cache: "no-store",
       signal: controller.signal,
     });
@@ -36,7 +57,8 @@ export default async function DashboardPage({ searchParams }: { searchParams: Se
   const params = await searchParams;
   const start = params.start ?? new Date(new Date().getFullYear(), new Date().getMonth(), 1).toISOString().slice(0, 10);
   const end = params.end ?? new Date().toISOString().slice(0, 10);
-  const coffeePrices = await fetchCoffeePrices();
+  const [coffeePrices, exchangeRates] = await Promise.all([fetchCoffeePrices(), fetchUsdToInr()]);
+  const usdToInr = exchangeRates?.rates?.INR;
 
   const [entriesResult, costsResult, attendanceResult, blocksResult, dayRecordsResult, dayCostsResult, expensesResult] = await Promise.all([
     supabase.from("entries").select("id,entry_date,block_id,is_picking,work_type_id,kg_picked,quantity,casual_full,casual_half").eq("estate_id", estateId).gte("entry_date", start).lte("entry_date", end),
@@ -126,13 +148,13 @@ export default async function DashboardPage({ searchParams }: { searchParams: Se
               <div className="mt-5 grid gap-3 sm:grid-cols-3">
                 <div className="rounded-[var(--radius-card)] border border-border p-4">
                   <p className="text-sm font-bold">Global coffee consumer price</p>
-                  <p className="mt-2 text-2xl font-bold">${coffeePrices.gccp?.value_usd?.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 4 }) ?? "Unavailable"}</p>
-                  <p className="mt-1 text-xs text-muted-foreground">USD consumer price</p>
+                  <p className="mt-2 text-2xl font-bold">{usdToInr && coffeePrices.gccp?.value_usd != null ? `₹${(coffeePrices.gccp.value_usd * usdToInr).toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}` : "Unavailable"}</p>
+                  <p className="mt-1 text-xs text-muted-foreground">INR consumer price</p>
                 </div>
                 <div className="rounded-[var(--radius-card)] border border-border p-4">
                   <p className="text-sm font-bold">Monthly average</p>
-                  <p className="mt-2 text-2xl font-bold">${coffeePrices.gccp?.monthly_avg_usd?.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 4 }) ?? "Unavailable"}</p>
-                  <p className="mt-1 text-xs text-muted-foreground">USD consumer price</p>
+                  <p className="mt-2 text-2xl font-bold">{usdToInr && coffeePrices.gccp?.monthly_avg_usd != null ? `₹${(coffeePrices.gccp.monthly_avg_usd * usdToInr).toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}` : "Unavailable"}</p>
+                  <p className="mt-1 text-xs text-muted-foreground">INR consumer price</p>
                 </div>
                 <div className="rounded-[var(--radius-card)] border border-border p-4">
                   <p className="text-sm font-bold">GCCI</p>
@@ -141,7 +163,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Se
                 </div>
               </div>
               <p className="mt-4 text-xs text-muted-foreground">
-                Source: {coffeePrices.attribution ?? "GCCP Public API"} · Dataset updated {coffeePrices.meta?.dataset_updated ?? "not provided"} · Retrieved {coffeePrices.meta?.computed_at ?? "now"}
+                Source: {coffeePrices.attribution ?? "GCCP Public API"} · Dataset updated {coffeePrices.meta?.dataset_updated ?? "not provided"} · FX source: Frankfurter · FX date {exchangeRates?.date ?? "unavailable"} · Retrieved {coffeePrices.meta?.computed_at ?? "now"}
               </p>
             </>
           ) : (
