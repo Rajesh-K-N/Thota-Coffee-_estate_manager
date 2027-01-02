@@ -45,14 +45,15 @@ export function DataControls({
   const pageRows = filtered.slice((page - 1) * pageSize, page * pageSize);
 
   return (
-    <div>
+    <div className="dashboard-card">
       <div className="flex flex-col gap-3 p-4 sm:flex-row">
         <input value={query} onChange={(event) => { setQuery(event.target.value); setPage(1); }} placeholder="Search" aria-label="Search" className="min-h-12 flex-1 rounded-[var(--radius-input)] border border-input bg-background px-4" />
         {filterKey && filterOptions && (
-          <select value={filter} onChange={(event) => { setFilter(event.target.value); setPage(1); }} aria-label="Filter" className="min-h-12 rounded-[var(--radius-input)] border border-input bg-background px-4">
-            <option value="all">All</option>
-            {filterOptions.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
-          </select>
+          <div className="record-tabs" role="tablist" aria-label="Filter records">
+            {[{ value: "all", label: "All" }, ...filterOptions].map((option) => (
+              <button key={option.value} type="button" role="tab" aria-selected={filter === option.value} onClick={() => { setFilter(option.value); setPage(1); }}>{option.label}</button>
+            ))}
+          </div>
         )}
         <select value={sortKey} onChange={(event) => setSortKey(event.target.value)} aria-label="Sort" className="min-h-12 rounded-[var(--radius-input)] border border-input bg-background px-4">
           <option value="">Sort</option>

@@ -19,7 +19,7 @@ export function DailyEntryForm({
   const selectedWorkType = workTypes.find((type) => type.id === workTypeId);
 
   return (
-    <form action={saveDailyEntry} className="mt-8 space-y-6 rounded-[var(--radius-card)] border border-border bg-card p-6">
+    <form action={saveDailyEntry} className="dashboard-card mt-8 space-y-6 p-6">
       <div className="grid gap-4 sm:grid-cols-2">
         <label className="text-sm font-bold">Date<input name="entry_date" type="date" required defaultValue={new Date().toISOString().slice(0, 10)} className="mt-2 w-full rounded-[var(--radius-input)] border border-input bg-background px-4" /></label>
         <label className="text-sm font-bold">Block<select name="block_id" required className="mt-2 min-h-12 w-full rounded-[var(--radius-input)] border border-input bg-background px-4"><option value="">Select block</option>{blocks.map((block) => <option key={block.id} value={block.id}>{block.name}</option>)}</select></label>

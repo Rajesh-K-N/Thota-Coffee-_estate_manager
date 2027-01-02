@@ -24,7 +24,7 @@ export default async function ExpensesPage() {
       <RoleNav role="owner" />
       <section className="mx-auto max-w-5xl px-4 py-8 sm:px-8">
         <h1 className="text-3xl font-bold">Expenses</h1>
-        <form action={saveExpense} className="mt-8 grid gap-4 rounded-[var(--radius-card)] border border-border bg-card p-6 sm:grid-cols-2">
+        <form action={saveExpense} className="dashboard-card mt-8 grid gap-4 p-6 sm:grid-cols-2">
           <label className="text-sm font-bold">Date<input name="spent_on" type="date" required className="mt-2 w-full rounded-[var(--radius-input)] border border-input bg-background px-4" /></label>
           <label className="text-sm font-bold">Category<input name="category" required className="mt-2 w-full rounded-[var(--radius-input)] border border-input bg-background px-4" /></label>
           <label className="text-sm font-bold">Amount<input name="amount" type="number" min="0" step="0.01" required className="mt-2 w-full rounded-[var(--radius-input)] border border-input bg-background px-4" /></label>
@@ -33,7 +33,7 @@ export default async function ExpensesPage() {
           <button className="min-h-12 rounded-[var(--radius-button)] bg-primary px-5 font-bold text-primary-foreground sm:col-span-2">Add expense</button>
         </form>
 
-        <div className="mt-8 overflow-x-auto rounded-[var(--radius-card)] border border-border bg-card">
+        <div className="no-scrollbar mt-8 overflow-x-auto">
           {expenses.length ? (
             <DataControls rows={expenses as unknown as Record<string, unknown>[]} kind="expenses" searchableKeys={["spent_on", "category", "amount", "note"]} filterKey="category" filterOptions={[...new Set(expenses.map((expense) => expense.category))].map((category) => ({ value: category, label: category }))} />
           ) : <p className="p-8 text-center text-muted-foreground">No expenses yet.</p>}
