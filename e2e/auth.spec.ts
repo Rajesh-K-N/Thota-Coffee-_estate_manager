@@ -44,12 +44,12 @@ test("daily entry shows the correct fields for the selected work", async ({ page
 
   await page.getByLabel("Coffee picking").check();
   await expect(page.getByLabel("Kg picked")).toBeVisible();
-  await expect(page.getByLabel("Work type")).toHaveCount(0);
-  await expect(page.getByLabel("Description")).toHaveCount(0);
+  await expect(page.locator('select[name="work_type_id"]')).toHaveCount(0);
+  await expect(page.locator('input[name="note"]')).toHaveCount(0);
 
   await page.getByLabel("Other").check();
   await expect(page.getByLabel("Kg picked")).toHaveCount(0);
-  await expect(page.getByLabel("Description")).toBeVisible();
+  await expect(page.locator('input[name="note"]')).toBeVisible();
 });
 
 test("blocked access redirects an unauthenticated user to login", async ({ page }) => {

@@ -14,3 +14,5 @@
 - Removed confirmed-unused input/select components, browser Supabase client, and unused packages.
 - Reviewed delete-confirmation and role-check code: delete confirmations use native forms/details; role checks remain server-side.
 - Security review found no secret-like values in tracked Git history. The Gemini key previously shared in chat should still be rotated and never reused.
+- Added Vitest coverage for full/half-day, per-unit, travel/food, and missing-rate cost calculations.
+- Ran all 4 Chromium Playwright tests successfully after configuring test-account env loading.

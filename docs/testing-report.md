@@ -36,7 +36,7 @@ Generated 2027-01-02.
 | Supervisor dashboard blocked | Pass |
 | Supervisor-only navigation | Pass |
 | Login logout and dashboard re-entry protection | Pass |
-| Playwright suite | Not run | Test account secrets were not available in this environment |
+| Playwright suite | Pass | 4 Chromium tests passed in 13.3s |
 
 ## Not tested
 
