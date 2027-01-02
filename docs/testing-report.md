@@ -6,7 +6,7 @@ Generated 2027-01-02.
 
 | Check | Result | Evidence |
 |---|---|---|
-| Unit/component tests | Pass | Vitest: 8 tests passed |
+| Unit/component tests | Pass | Vitest: 13 tests passed |
 | TypeScript | Pass | `npx tsc --noEmit` |
 | Production build | Pass | Next.js build completed successfully |
 | npm audit | Pass | 0 runtime vulnerabilities |

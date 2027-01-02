@@ -3,6 +3,7 @@ import { RoleNav } from "@/components/role-nav";
 import { createInviteCode, signOut } from "./actions";
 import { connection } from "next/server";
 import { redirect } from "next/navigation";
+import { calculateEstateMetrics } from "@/lib/cost-calculation";
 
 type Search = Promise<{ start?: string; end?: string; code?: string }>;
 
@@ -92,46 +93,23 @@ export default async function DashboardPage({ searchParams }: { searchParams: Se
   const blockMap = new Map(blocks.map((block) => [block.id, block]));
   const dayRecords = dayRecordsResult.data ?? [];
   const dayCosts = new Map((dayCostsResult.data ?? []).map((cost) => [cost.entry_date, cost]));
-  const expenseTotal = (expensesResult.data ?? []).reduce((sum, expense) => sum + Number(expense.amount), 0);
 
-  let totalCost = expenseTotal;
-  let pendingCost = false;
-  const blockStats = new Map<string, { kg: number; cost: number; acres: number }>();
-
-  for (const entry of entries) {
-    const rate = costs.get(entry.id);
-    const units = entry.is_picking
-      ? Number(entry.casual_full) + Number(entry.casual_half) * 0.5 + (attendance[entry.id] ?? 0)
-      : entry.work_type_id
-        ? entry.quantity != null
-          ? Number(entry.quantity)
-          : Number(entry.casual_full) + Number(entry.casual_half) * 0.5 + (attendance[entry.id] ?? 0)
-        : Number(entry.casual_full) + Number(entry.casual_half) * 0.5 + (attendance[entry.id] ?? 0);
-    if (rate == null) pendingCost = true;
-    const entryCost = rate == null ? 0 : Number(rate) * units;
-    totalCost += entryCost;
-    const block = blockMap.get(entry.block_id);
-    if (block) {
-      const current = blockStats.get(entry.block_id) ?? { kg: 0, cost: 0, acres: Number(block.acres) };
-      current.kg += entry.is_picking ? Number(entry.kg_picked ?? 0) : 0;
-      current.cost += entryCost;
-      blockStats.set(entry.block_id, current);
-    }
-  }
-
-  for (const day of dayRecords) {
-    const costsForDay = dayCosts.get(day.entry_date);
-    const count = Number(day.workers_from_afar);
-    if (count > 0 && (!costsForDay?.travel || !costsForDay?.food)) pendingCost = true;
-    if (costsForDay?.travel != null && costsForDay?.food != null) {
-      totalCost += count * (Number(costsForDay.travel) + Number(costsForDay.food));
-    }
-  }
-
-  const totalKg = entries.reduce((sum, entry) => sum + (entry.is_picking ? Number(entry.kg_picked ?? 0) : 0), 0);
-  const totalAcres = blocks.reduce((sum, block) => sum + Number(block.acres), 0);
-  const costPerKg = totalKg > 0 ? totalCost / totalKg : null;
-  const yieldPerAcre = totalAcres > 0 ? totalKg / totalAcres : null;
+  const metrics = calculateEstateMetrics({
+    entries: entries.map((entry) => ({
+      ...entry,
+      kg_picked: entry.kg_picked == null ? null : Number(entry.kg_picked),
+      quantity: entry.quantity == null ? null : Number(entry.quantity),
+      casual_full: Number(entry.casual_full),
+      casual_half: Number(entry.casual_half),
+    })),
+    rates: costs,
+    attendance,
+    blocks: blocks.map((block) => ({ id: block.id, acres: Number(block.acres) })),
+    dayRecords: dayRecords.map((day) => ({ entry_date: day.entry_date, workers_from_afar: Number(day.workers_from_afar) })),
+    dayCosts,
+    expenses: (expensesResult.data ?? []).map((expense) => Number(expense.amount)),
+  });
+  const { totalCost, pendingCost, blockStats, totalKg, costPerKg, yieldPerAcre } = metrics;
 
   return (
     <main className="min-h-screen">
