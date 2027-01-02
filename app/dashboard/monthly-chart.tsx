@@ -38,7 +38,7 @@ export function MonthlyChart({ data }: { data: MonthlyMetric[] }) {
               <g key={item.month} className="chart-bar-group">
                 <rect x={x} y={y} width={barWidth} height={height} rx="8" className={metric === "cost" ? "chart-bar-cost" : "chart-bar-kg"} />
                 <text x={x + barWidth / 2} y="244" textAnchor="middle" className="chart-label">{item.month}</text>
-                <title>{item.month}: {metric === "cost" ? `₹${item.cost.toLocaleString("en-IN")}` : `${item.kg.toLocaleString("en-IN")} kg`}{item.costPending ? " (cost pending)" : ""}</title>
+                <title>{`${item.month}: ${metric === "cost" ? `₹${item.cost.toLocaleString("en-IN")}` : `${item.kg.toLocaleString("en-IN")} kg`}${item.costPending ? " (cost pending)" : ""}`}</title>
               </g>
             ))}
           </svg>
