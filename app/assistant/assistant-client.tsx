@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import ReactMarkdown from "react-markdown";
 
 export function AssistantClient() {
   const [question, setQuestion] = useState("");
@@ -65,7 +66,11 @@ export function AssistantClient() {
       <button onClick={submit} disabled={loading || !question.trim()} className="mt-4 min-h-12 rounded-[var(--radius-button)] bg-primary px-5 font-bold text-primary-foreground disabled:opacity-50">{loading ? "Thinking…" : "Send"}</button>
       {loading && <p role="status" aria-live="polite" className="mt-4 text-muted-foreground">{streaming ? "Replying…" : "Thinking…"}</p>}
       {error && <p role="alert" className="mt-5 font-bold text-destructive">{error}</p>}
-      {answer && <div className="mt-6 whitespace-pre-wrap rounded-[var(--radius-card)] border border-border bg-card p-6">{answer}</div>}
+      {answer && (
+        <div className="assistant-markdown mt-6 rounded-[var(--radius-card)] border border-border bg-card p-6">
+          <ReactMarkdown>{answer}</ReactMarkdown>
+        </div>
+      )}
       {!loading && answer && <p role="status" aria-live="polite" className="sr-only">Assistant reply finished.</p>}
     </section>
   );

@@ -47,4 +47,18 @@ describe("AssistantClient", () => {
 
     await waitFor(() => expect(screen.getByRole("alert").textContent).toContain("Stream failed"));
   });
+
+  it("renders Markdown without creating raw HTML", async () => {
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response('data: {"text":"**Total:** 0\\n\\n<script>alert(1)</script>"}\n\n', {
+      status: 200,
+      headers: { "Content-Type": "text/event-stream" },
+    })));
+
+    render(<AssistantClient />);
+    fireEvent.change(screen.getByLabelText("Question"), { target: { value: "Expense total?" } });
+    fireEvent.click(screen.getByRole("button", { name: "Send" }));
+
+    await waitFor(() => expect(screen.getByText("Total:").tagName).toBe("STRONG"));
+    expect(document.querySelector("script")).toBeNull();
+  });
 });

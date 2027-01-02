@@ -188,6 +188,39 @@
     color: var(--accent);
   }
 
+  .assistant-markdown {
+    overflow-wrap: anywhere;
+  }
+
+  .assistant-markdown p,
+  .assistant-markdown ul,
+  .assistant-markdown ol {
+    margin-top: 0.75rem;
+  }
+
+  .assistant-markdown p:first-child,
+  .assistant-markdown ul:first-child,
+  .assistant-markdown ol:first-child {
+    margin-top: 0;
+  }
+
+  .assistant-markdown ul,
+  .assistant-markdown ol {
+    padding-left: 1.5rem;
+  }
+
+  .assistant-markdown ul {
+    list-style: disc;
+  }
+
+  .assistant-markdown ol {
+    list-style: decimal;
+  }
+
+  .assistant-markdown strong {
+    font-weight: 700;
+  }
+
   @keyframes skeleton-pulse {
     0%, 100% { opacity: 0.55; }
     50% { opacity: 1; }
