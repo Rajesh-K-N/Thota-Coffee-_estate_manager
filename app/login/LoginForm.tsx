@@ -1,16 +1,18 @@
 "use client";
 
-import { useActionState, useEffect } from "react";
+import { useActionState, useEffect, useState } from "react";
 import { useFormStatus } from "react-dom";
 import { Button } from "@/components/ui/button";
 import { useRouter } from "next/navigation";
 import { signIn } from "./actions";
 import { clearSignInLoader, SIGN_IN_LOADER_KEY } from "@/components/sign-in-loader";
+import Loader from "@/components/ui/loader";
 
 function LoginForm() {
   const [state, formAction] = useActionState(signIn, null);
   const { pending } = useFormStatus();
   const router = useRouter();
+  const [showLoader, setShowLoader] = useState(false);
 
   // Redirect client-side after successful sign in
   useEffect(() => {
@@ -18,18 +20,28 @@ function LoginForm() {
       if (state.redirectTo !== "/dashboard") clearSignInLoader();
       router.push(state.redirectTo);
     }
-    if (state?.error) clearSignInLoader();
+    if (state?.error) {
+      clearSignInLoader();
+      queueMicrotask(() => setShowLoader(false));
+    }
   }, [router, state]);
 
   return (
-    <form
-      action={formAction}
-      onSubmit={() => {
-        sessionStorage.setItem(SIGN_IN_LOADER_KEY, "1");
-        window.dispatchEvent(new Event("thota-sign-in-loader-change"));
-      }}
-      className="space-y-4"
-    >
+    <>
+      {showLoader && (
+        <div className="fixed inset-0 z-[100] bg-background">
+          <Loader title="Signing in" subtitle="Opening your estate" />
+        </div>
+      )}
+      <form
+        action={formAction}
+        onSubmit={() => {
+          setShowLoader(true);
+          sessionStorage.setItem(SIGN_IN_LOADER_KEY, "1");
+          window.dispatchEvent(new Event("thota-sign-in-loader-change"));
+        }}
+        className="space-y-4"
+      >
       <div>
         <label htmlFor="email" className="block text-sm font-bold">
           Email
@@ -60,7 +72,8 @@ function LoginForm() {
       <Button type="submit" disabled={pending} className="w-full">
         {pending ? "Signing in..." : "Sign In"}
       </Button>
-    </form>
+      </form>
+    </>
   );
 }
 

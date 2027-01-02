@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { PlantLoader } from "./loading-ui";
+import Loader from "./ui/loader";
 
 export const SIGN_IN_LOADER_KEY = "thota-sign-in-loading";
 
@@ -23,7 +23,7 @@ export function SignInLoader() {
   if (!visible) return null;
   return (
     <div className="fixed inset-0 z-[100]">
-      <PlantLoader />
+      <Loader title="Signing in" subtitle="Opening your estate" />
     </div>
   );
 }
