@@ -1,34 +1,3 @@
-export function PlantLoader() {
-  return (
-    <div className="flex min-h-screen items-center justify-center bg-background px-6" role="status" aria-live="polite" aria-label="Loading page">
-      <div className="text-center">
-        <svg aria-hidden="true" viewBox="0 0 160 180" className="mx-auto h-44 w-40 overflow-visible">
-          <g className="plant-loader-ground" fill="none" stroke="currentColor" strokeWidth="4" strokeLinecap="round">
-            <path d="M22 166h116" />
-          </g>
-          <g className="plant-loader-seed" fill="var(--accent)">
-            <ellipse cx="80" cy="158" rx="9" ry="5" />
-          </g>
-          <g className="plant-loader-sprout" fill="none" stroke="var(--primary)" strokeWidth="5" strokeLinecap="round">
-            <path d="M80 158c0-18 0-28 0-42" />
-            <path d="M80 128c-18-4-24-14-25-25 15 2 25 10 25 25Z" fill="var(--primary)" />
-            <path d="M80 119c18-4 24-14 25-25-15 2-25 10-25 25Z" fill="var(--primary)" />
-          </g>
-          <g className="plant-loader-tree" fill="none" stroke="var(--primary)" strokeWidth="5" strokeLinecap="round">
-            <path d="M80 158c0-28 0-50 0-76" />
-            <path d="M80 99c-24-8-34-24-34-42 20 5 34 19 34 42Z" fill="var(--primary)" />
-            <path d="M80 91c24-8 34-24 34-42-20 5-34 19-34 42Z" fill="var(--primary)" />
-            <path d="M80 76c-19-10-25-26-23-43 17 7 25 21 23 43Z" fill="var(--primary)" />
-            <path d="M80 68c19-10 25-26 23-43-17 7-25 21-23 43Z" fill="var(--primary)" />
-            <circle cx="80" cy="24" r="10" fill="var(--accent)" stroke="none" />
-          </g>
-        </svg>
-        <p className="mt-4 font-bold">Growing your estate view…</p>
-      </div>
-    </div>
-  );
-}
-
 export function Skeleton({
   className = "",
 }: {

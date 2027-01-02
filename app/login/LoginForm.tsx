@@ -18,18 +18,20 @@ function LoginForm() {
       if (state.redirectTo !== "/dashboard") clearSignInLoader();
       router.push(state.redirectTo);
     }
-    if (state?.error) clearSignInLoader();
+    if (state?.error) {
+      clearSignInLoader();
+    }
   }, [router, state]);
 
   return (
-    <form
-      action={formAction}
-      onSubmit={() => {
-        sessionStorage.setItem(SIGN_IN_LOADER_KEY, "1");
-        window.dispatchEvent(new Event("thota-sign-in-loader-change"));
-      }}
-      className="space-y-4"
-    >
+      <form
+        action={formAction}
+        onSubmit={() => {
+          sessionStorage.setItem(SIGN_IN_LOADER_KEY, "1");
+          window.dispatchEvent(new Event("thota-sign-in-loader-change"));
+        }}
+        className="space-y-4"
+      >
       <div>
         <label htmlFor="email" className="block text-sm font-bold">
           Email
@@ -60,7 +62,7 @@ function LoginForm() {
       <Button type="submit" disabled={pending} className="w-full">
         {pending ? "Signing in..." : "Sign In"}
       </Button>
-    </form>
+      </form>
   );
 }
 
