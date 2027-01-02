@@ -2,7 +2,6 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useState } from "react";
 import { signOut } from "@/app/dashboard/actions";
 
 type NavLink = { href: string; label: string; shortLabel: string; icon: "dashboard" | "entry" | "blocks" | "types" | "workers" | "rates" | "expenses" | "weather" | "assistant" };
@@ -36,44 +35,20 @@ function NavIcon({ name }: { name: NavLink["icon"] }) {
 
 export function RoleNav({ role }: { role: "owner" | "supervisor" }) {
   const pathname = usePathname();
-  const [moreOpen, setMoreOpen] = useState(false);
   const links = role === "owner" ? ownerLinks : ownerLinks.filter((link) => link.href === "/daily-entry");
-  const primaryMobileLinks = role === "owner" ? links.slice(0, 4) : links;
-  const moreLinks = role === "owner" ? links.slice(4) : [];
 
   return (
-    <>
-      <aside className="app-dock hidden lg:flex">
-        <Link href={role === "owner" ? "/dashboard" : "/daily-entry"} className="app-dock-brand" aria-label="Coffee Estate Manager home">CE</Link>
-        <nav className="flex flex-1 flex-col gap-2" aria-label="Main navigation">
-          {links.map((link) => (
-            <Link key={link.href} href={link.href} aria-current={pathname === link.href ? "page" : undefined} className="app-dock-link" title={link.label}>
-              <NavIcon name={link.icon} />
-              <span>{link.label}</span>
-            </Link>
-          ))}
-        </nav>
-        <form action={signOut}><button className="app-dock-link app-dock-logout" type="submit"><span aria-hidden="true">↗</span><span>Logout</span></button></form>
-      </aside>
-
-      <nav className="app-bottom-bar lg:hidden" aria-label="Main navigation">
-        {primaryMobileLinks.map((link) => (
-          <Link key={link.href} href={link.href} aria-current={pathname === link.href ? "page" : undefined} className="app-bottom-link">
-            <NavIcon name={link.icon} /><span>{link.shortLabel}</span>
+    <aside className="app-dock">
+      <Link href={role === "owner" ? "/dashboard" : "/daily-entry"} className="app-dock-brand" aria-label="Coffee Estate Manager home">CE</Link>
+      <nav className="flex flex-1 flex-col gap-2" aria-label="Main navigation">
+        {links.map((link) => (
+          <Link key={link.href} href={link.href} aria-current={pathname === link.href ? "page" : undefined} className="app-dock-link" title={link.label}>
+            <NavIcon name={link.icon} />
+            <span>{link.label}</span>
           </Link>
         ))}
-        {moreLinks.length > 0 && <button type="button" className="app-bottom-link" aria-expanded={moreOpen} onClick={() => setMoreOpen((value) => !value)}><span aria-hidden="true" className="text-xl">•••</span><span>More</span></button>}
       </nav>
-
-      {moreOpen && (
-        <div className="app-more-panel lg:hidden">
-          <div className="mb-3 flex items-center justify-between"><p className="font-bold">More</p><button type="button" onClick={() => setMoreOpen(false)} aria-label="Close menu" className="min-h-12 min-w-12">×</button></div>
-          <div className="grid grid-cols-2 gap-2">
-            {moreLinks.map((link) => <Link key={link.href} href={link.href} onClick={() => setMoreOpen(false)} className="app-more-link"><NavIcon name={link.icon} /><span>{link.label}</span></Link>)}
-            <form action={signOut}><button className="app-more-link" type="submit"><span aria-hidden="true">↗</span><span>Logout</span></button></form>
-          </div>
-        </div>
-      )}
-    </>
+      <form action={signOut}><button className="app-dock-link app-dock-logout" type="submit"><span aria-hidden="true">↗</span><span>Logout</span></button></form>
+    </aside>
   );
 }
