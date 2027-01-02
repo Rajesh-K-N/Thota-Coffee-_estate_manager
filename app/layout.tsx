@@ -36,7 +36,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
       lang="en"
       className={`h-full antialiased ${fraunces.variable} ${ibmPlexSans.variable}`}
     >
-      <body className="min-h-full flex flex-col bg-background text-foreground">
+      <body suppressHydrationWarning className="min-h-full flex flex-col bg-background text-foreground">
         <SignInLoader />
         <a href="#main-content" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-[var(--radius-button)] focus:bg-primary focus:px-4 focus:py-3 focus:font-bold focus:text-primary-foreground">
           Skip to content
