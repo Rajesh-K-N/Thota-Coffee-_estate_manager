@@ -158,4 +158,77 @@
       transition-duration: 0.01ms !important;
     }
   }
+
+  .skeleton-block {
+    display: block;
+    border-radius: var(--radius-card);
+    background: var(--muted);
+    animation: skeleton-pulse 1.4s ease-in-out infinite;
+  }
+
+  .plant-loader-seed,
+  .plant-loader-sprout,
+  .plant-loader-tree {
+    transform-origin: 80px 166px;
+  }
+
+  .plant-loader-seed {
+    animation: plant-seed 2.8s ease-in-out infinite;
+  }
+
+  .plant-loader-sprout {
+    animation: plant-sprout 2.8s ease-in-out infinite;
+  }
+
+  .plant-loader-tree {
+    animation: plant-tree 2.8s ease-in-out infinite;
+  }
+
+  .plant-loader-ground {
+    color: var(--accent);
+  }
+
+  @keyframes skeleton-pulse {
+    0%, 100% { opacity: 0.55; }
+    50% { opacity: 1; }
+  }
+
+  @keyframes plant-seed {
+    0%, 12% { opacity: 1; transform: scale(1); }
+    28%, 100% { opacity: 0; transform: translateY(-8px) scale(0.7); }
+  }
+
+  @keyframes plant-sprout {
+    0%, 18% { opacity: 0; transform: scaleY(0.15); }
+    34%, 56% { opacity: 1; transform: scaleY(1); }
+    72%, 100% { opacity: 0; transform: scaleY(1.1); }
+  }
+
+  @keyframes plant-tree {
+    0%, 54% { opacity: 0; transform: scale(0.72); }
+    72%, 92% { opacity: 1; transform: scale(1); }
+    100% { opacity: 0; transform: scale(1.04); }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .skeleton-block {
+      animation: none;
+      opacity: 0.75;
+    }
+
+    .plant-loader-seed,
+    .plant-loader-sprout,
+    .plant-loader-tree {
+      animation: none;
+    }
+
+    .plant-loader-sprout,
+    .plant-loader-tree {
+      opacity: 0;
+    }
+
+    .plant-loader-seed {
+      opacity: 1;
+    }
+  }
 }
