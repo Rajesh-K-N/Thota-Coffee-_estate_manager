@@ -7,6 +7,9 @@ import { calculateEstateMetrics } from "@/lib/cost-calculation";
 import { DashboardReady } from "./dashboard-ready";
 import { Suspense } from "react";
 import { CoffeeMarketPanel, CoffeeMarketSkeleton } from "./coffee-market";
+import { StatTiles } from "./stat-tiles";
+import { MonthlyChart, type MonthlyMetric } from "./monthly-chart";
+import { CostDonut, type CostBreakdown } from "./cost-donut";
 
 type Search = Promise<{ start?: string; end?: string; code?: string }>;
 
@@ -27,7 +30,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Se
     supabase.from("blocks").select("id,name,acres").eq("estate_id", estateId),
     supabase.from("day_records").select("entry_date,workers_from_afar").eq("estate_id", estateId).gte("entry_date", start).lte("entry_date", end),
     supabase.from("day_costs").select("entry_date,travel,food").eq("estate_id", estateId).gte("entry_date", start).lte("entry_date", end),
-    supabase.from("expenses").select("amount").eq("estate_id", estateId).gte("spent_on", start).lte("spent_on", end),
+    supabase.from("expenses").select("amount,spent_on").eq("estate_id", estateId).gte("spent_on", start).lte("spent_on", end),
   ]);
 
   for (const result of [entriesResult, costsResult, attendanceResult, blocksResult, dayRecordsResult, dayCostsResult, expensesResult]) {
@@ -44,6 +47,45 @@ export default async function DashboardPage({ searchParams }: { searchParams: Se
   const blockMap = new Map(blocks.map((block) => [block.id, block]));
   const dayRecords = dayRecordsResult.data ?? [];
   const dayCosts = new Map((dayCostsResult.data ?? []).map((cost) => [cost.entry_date, cost]));
+  const monthly = new Map<string, MonthlyMetric>();
+  const monthKey = (date: string) => new Date(`${date}T00:00:00`).toLocaleDateString("en-US", { month: "short" });
+  const ensureMonth = (date: string) => {
+    const key = monthKey(date);
+    const current = monthly.get(key) ?? { month: key, cost: 0, kg: 0, costPending: false };
+    monthly.set(key, current);
+    return current;
+  };
+  let labourCost = 0;
+  let travelCost = 0;
+  let foodCost = 0;
+
+  for (const entry of entries) {
+    const rate = costs.get(entry.id);
+    const units = entry.quantity != null
+      ? Number(entry.quantity)
+      : Number(entry.casual_full) + Number(entry.casual_half) * 0.5 + (attendance[entry.id] ?? 0);
+    const entryCost = rate == null ? 0 : Number(rate) * units;
+    labourCost += entryCost;
+    const row = ensureMonth(entry.entry_date);
+    row.kg += entry.is_picking ? Number(entry.kg_picked ?? 0) : 0;
+    row.cost += entryCost;
+    row.costPending ||= rate == null;
+  }
+  for (const day of dayRecords) {
+    const cost = dayCosts.get(day.entry_date);
+    const count = Number(day.workers_from_afar);
+    const row = ensureMonth(day.entry_date);
+    if (cost?.travel != null) travelCost += count * Number(cost.travel);
+    if (cost?.food != null) foodCost += count * Number(cost.food);
+    row.cost += count * (Number(cost?.travel ?? 0) + Number(cost?.food ?? 0));
+    row.costPending ||= count > 0 && (cost?.travel == null || cost?.food == null);
+  }
+  for (const expense of expensesResult.data ?? []) {
+    const row = ensureMonth(expense.spent_on);
+    row.cost += Number(expense.amount);
+  }
+  const expenseTotal = (expensesResult.data ?? []).reduce((sum, expense) => sum + Number(expense.amount), 0);
+  const monthlyData = [...monthly.values()].sort((a, b) => new Date(`1 ${a.month} 2000`).getMonth() - new Date(`1 ${b.month} 2000`).getMonth());
 
   const metrics = calculateEstateMetrics({
     entries: entries.map((entry) => ({
@@ -61,6 +103,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Se
     expenses: (expensesResult.data ?? []).map((expense) => Number(expense.amount)),
   });
   const { totalCost, pendingCost, blockStats, totalKg, costPerKg, yieldPerAcre } = metrics;
+  const costBreakdown: CostBreakdown = { labour: labourCost, travel: travelCost, food: foodCost, expenses: expenseTotal, pending: pendingCost };
 
   return (
     <main className="min-h-screen">
@@ -83,13 +126,12 @@ export default async function DashboardPage({ searchParams }: { searchParams: Se
           <button className="min-h-12 self-end rounded-[var(--radius-button)] border border-input px-5 font-bold">Filter</button>
         </form>
 
-        <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          {[
-            ["Total kg", totalKg.toLocaleString()],
-            ["Total cost", pendingCost ? "Cost pending" : totalCost.toLocaleString()],
-            ["Cost per kg", costPerKg == null ? "Cost pending" : costPerKg.toLocaleString(undefined, { maximumFractionDigits: 2 })],
-            ["Yield per acre", yieldPerAcre == null ? "—" : yieldPerAcre.toLocaleString(undefined, { maximumFractionDigits: 2 })],
-          ].map(([label, value]) => <div key={label} className="rounded-[var(--radius-card)] border border-border bg-card p-5"><p className="text-sm text-muted-foreground">{label}</p><p className="mt-2 text-2xl font-bold">{value}</p></div>)}
+        <div className="mt-8">
+          <StatTiles totalKg={totalKg} totalCost={totalCost} costPerKg={costPerKg} yieldPerAcre={yieldPerAcre} pendingCost={pendingCost} />
+        </div>
+        <div className="mt-8 grid gap-4 xl:grid-cols-[minmax(0,1.65fr)_minmax(320px,1fr)]">
+          <MonthlyChart data={monthlyData} />
+          <CostDonut data={costBreakdown} />
         </div>
 
         <div className="mt-8 overflow-x-auto rounded-[var(--radius-card)] border border-border bg-card">
