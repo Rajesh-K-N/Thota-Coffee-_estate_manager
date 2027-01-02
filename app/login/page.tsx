@@ -8,12 +8,12 @@ export default function LoginPage() {
         <BackButton />
         <p className="font-mono text-xs font-bold uppercase tracking-widest text-primary">THOTA</p>
         <h1 className="mt-2 text-3xl font-bold">Sign In</h1>
-        <p className="mt-2 text-sm text-muted-foreground">Access your estate's fields.</p>
+        <p className="mt-2 text-sm text-muted-foreground">Access your estate&apos;s fields.</p>
         <div className="mt-8">
         <LoginForm />
         </div>
         <p className="mt-6 text-center text-sm text-muted-foreground">
-          Don't have an account?{" "}
+          Don&apos;t have an account?{" "}
           <a href="/signup" className="inline-flex min-h-12 items-center font-bold text-primary underline-offset-4 hover:underline">
             Sign up
           </a>

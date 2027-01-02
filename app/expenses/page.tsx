@@ -1,7 +1,7 @@
 import { requireEstateOwner } from "@/lib/owner";
 import { RoleNav } from "@/components/role-nav";
 import { DataControls } from "@/components/data-controls";
-import { deleteExpense, saveExpense } from "./actions";
+import { saveExpense } from "./actions";
 import { connection } from "next/server";
 
 export const instant = false;

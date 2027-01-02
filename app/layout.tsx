@@ -16,8 +16,16 @@ const ibmPlexSans = IBM_Plex_Sans({
 });
 
 export const metadata: Metadata = {
-  title: "THOTA Coffee Estate Manager",
-  description: "Your complete solution for managing coffee estates, tracking production, and optimizing operations",
+  title: {
+    default: "THOTA Coffee Estate Manager",
+    template: "%s | THOTA Coffee Estate Manager",
+  },
+  description: "Manage coffee estate production, daily work, blocks, workers, rates, expenses, and reporting.",
+  applicationName: "THOTA Coffee Estate Manager",
+  robots: {
+    index: false,
+    follow: false,
+  },
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
@@ -27,7 +35,12 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       className={`h-full antialiased ${fraunces.variable} ${ibmPlexSans.variable}`}
     >
       <body className="min-h-full flex flex-col bg-background text-foreground">
-        {children}
+        <a href="#main-content" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-[var(--radius-button)] focus:bg-primary focus:px-4 focus:py-3 focus:font-bold focus:text-primary-foreground">
+          Skip to content
+        </a>
+        <div id="main-content" tabIndex={-1} className="flex min-h-full flex-1 flex-col">
+          {children}
+        </div>
       </body>
     </html>
   );

@@ -1,5 +1,5 @@
 import { requireEstateOwner } from "@/lib/owner";
-import { addWorker, setWorkerActive } from "./actions";
+import { addWorker } from "./actions";
 import { RoleNav } from "@/components/role-nav";
 import { DataControls } from "@/components/data-controls";
 import { connection } from "next/server";

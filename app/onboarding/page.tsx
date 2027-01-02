@@ -8,7 +8,7 @@ export const instant = false;
 export default async function OnboardingPage() {
   const supabase = await createServerClient();
 
-  const { data, error: getUserError } = await supabase.auth.getUser();
+  const { data } = await supabase.auth.getUser();
   const user = data?.user;
 
   if (!user) {
@@ -20,7 +20,7 @@ export default async function OnboardingPage() {
     const { data, error } = await supabase.from("profiles").select("estate_id").eq("id", user.id).maybeSingle();
     if (error && error.code !== 'PGRST116') throw error;
     profile = data;
-  } catch (e) {
+  } catch {
     // No profile exists yet - this is the onboarding flow
   }
 

@@ -14,6 +14,10 @@ vi.mock("@supabase/ssr", () => ({
   }),
 }));
 
+vi.mock("next/navigation", () => ({
+  useRouter: () => ({ back: vi.fn(), push: vi.fn() }),
+}));
+
 describe("BlocksPage", () => {
   it("renders the blocks page header", () => {
     render(<BlocksPage estateId="test-estate-1" initialBlocks={[]} />);

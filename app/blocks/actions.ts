@@ -52,7 +52,7 @@ export async function updateBlock(
   if (error) throw error;
 }
 
-export async function deleteBlock(blockId: string, estateId: string) {
+export async function deleteBlock(blockId: string) {
   const supabase = await createServerClient();
 
   // First check if block has entries

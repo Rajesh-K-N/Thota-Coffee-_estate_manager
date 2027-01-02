@@ -1,46 +1,57 @@
-# THOTA - Coffee Estate Manager
+# THOTA Coffee Estate Manager
 
-A SaaS dashboard for managing coffee estates, tracking production, and optimizing operations.
+THOTA is a Next.js and Supabase app for managing coffee estate production, blocks, workers, work types, rates, expenses, daily entries, weather, and owner reporting.
 
-## Getting Started
+## Requirements
 
-First, run the development server:
+- Node.js 20+
+- npm
+- A Supabase project using `supabase/migrations/001_tables.sql` and later migrations
+- Optional: Gemini API key for the owner assistant
+
+## Setup
+
+1. Install dependencies:
+
+   ```bash
+   npm ci
+   ```
+
+2. Copy `.env.example` to `.env` and provide:
+   - `NEXT_PUBLIC_SUPABASE_URL`
+   - `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`
+   - `GEMINI_API_KEY` only if AI assistant features are needed
+   - `GEMINI_MODEL` (defaults to `gemini-helium`)
+
+3. Apply migrations in your Supabase SQL Editor in numerical order.
+
+4. Start the app:
+
+   ```bash
+   npm run dev
+   ```
+
+## Validation
 
 ```bash
-npm run dev
+npm run lint
+npm run typecheck
+npm test
+npm run build
 ```
 
-## Getting Started
-
-First, run the development server:
+Browser tests require test accounts and environment variables:
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+OWNER_TEST_EMAIL=...
+OWNER_TEST_PASSWORD=...
+SUPERVISOR_TEST_EMAIL=...
+SUPERVISOR_TEST_PASSWORD=...
+npm run test:e2e
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Keep test credentials in an ignored local env file or CI secrets. Never commit credentials.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Deployment
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
-
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Set environment variables in the deployment platform, apply migrations, configure HTTPS, and verify Supabase RLS policies and auth redirect URLs.
