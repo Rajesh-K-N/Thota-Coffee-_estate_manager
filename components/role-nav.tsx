@@ -40,7 +40,7 @@ export function RoleNav({ role }: { role: "owner" | "supervisor" }) {
   return (
     <aside className="app-dock">
       <Link href={role === "owner" ? "/dashboard" : "/daily-entry"} className="app-dock-brand" aria-label="Coffee Estate Manager home">CE</Link>
-      <nav className="flex flex-1 flex-col gap-2" aria-label="Main navigation">
+      <nav className="flex flex-1 flex-col gap-2 pt-[10px]" aria-label="Main navigation">
         {links.map((link) => (
           <Link key={link.href} href={link.href} aria-current={pathname === link.href ? "page" : undefined} className="app-dock-link" title={link.label}>
             <NavIcon name={link.icon} />
