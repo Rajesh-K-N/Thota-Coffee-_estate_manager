@@ -16,6 +16,7 @@ vi.mock("@supabase/ssr", () => ({
 
 vi.mock("next/navigation", () => ({
   useRouter: () => ({ back: vi.fn(), push: vi.fn() }),
+  usePathname: () => "/blocks",
 }));
 
 describe("BlocksPage", () => {
