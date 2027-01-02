@@ -1,7 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { createBrowserClient } from "@supabase/ssr";
+import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { RoleNav } from "@/components/role-nav";
 import { DataControls } from "@/components/data-controls";
@@ -14,35 +13,12 @@ interface Block {
   coffee_type?: string | null;
 }
 
-export function BlocksPage({ estateId }: { estateId: string }) {
-  const [blocks, setBlocks] = useState<Block[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
+export function BlocksPage({ estateId, initialBlocks }: { estateId: string; initialBlocks: Block[] }) {
+  const [blocks, setBlocks] = useState<Block[]>(initialBlocks);
   const [showAddModal, setShowAddModal] = useState(false);
   const [newName, setNewName] = useState("");
   const [newAcres, setNewAcres] = useState("");
   const [newCoffeeType, setNewCoffeeType] = useState("");
-
-  const fetchBlocks = () => {
-    const supabase = createBrowserClient(
-      process.env.NEXT_PUBLIC_SUPABASE_URL!,
-      process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!
-    );
-    supabase
-      .from("blocks")
-      .select("id,name,acres,coffee_type")
-      .eq("estate_id", estateId)
-      .order("name")
-      .then(({ data, error: queryError }) => {
-        if (queryError) setError(queryError.message);
-        else setBlocks(data ?? []);
-        setLoading(false);
-      });
-  };
-
-  useEffect(() => {
-    fetchBlocks();
-  }, [estateId]);
 
   const handleAddBlock = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -67,7 +43,10 @@ export function BlocksPage({ estateId }: { estateId: string }) {
     setNewAcres("");
     setNewCoffeeType("");
     setShowAddModal(false);
-    fetchBlocks();
+    setBlocks((current) => [
+      ...current,
+      { id: crypto.randomUUID(), name: newName.trim(), acres: acresNum, coffee_type: newCoffeeType || null },
+    ]);
   };
 
   return (
@@ -84,11 +63,7 @@ export function BlocksPage({ estateId }: { estateId: string }) {
         </header>
 
         <div className="mt-8 overflow-x-auto rounded-[var(--radius-card)] border border-border bg-card">
-          {loading ? (
-            <p className="p-8 text-center text-muted-foreground">Loading blocks...</p>
-          ) : error ? (
-            <p className="p-8 text-center text-destructive">{error}</p>
-          ) : blocks.length ? (
+          {blocks.length ? (
             <DataControls rows={blocks as unknown as Record<string, unknown>[]} kind="blocks" searchableKeys={["name", "acres", "coffee_type"]} filterKey="coffee_type" filterOptions={[...new Set(blocks.map((block) => block.coffee_type).filter(Boolean))].map((value) => ({ value: value as string, label: value as string }))} />
           ) : (
             <p className="p-8 text-center text-muted-foreground">No blocks found. Add a block to get started.</p>

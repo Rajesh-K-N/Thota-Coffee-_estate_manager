@@ -16,12 +16,12 @@ vi.mock("@supabase/ssr", () => ({
 
 describe("BlocksPage", () => {
   it("renders the blocks page header", () => {
-    render(<BlocksPage estateId="test-estate-1" />);
+    render(<BlocksPage estateId="test-estate-1" initialBlocks={[]} />);
     expect(screen.getByText("My Estate Blocks")).not.toBeNull();
   });
 
   it("renders the add block button", () => {
-    render(<BlocksPage estateId="test-estate-1" />);
+    render(<BlocksPage estateId="test-estate-1" initialBlocks={[]} />);
     expect(screen.getByRole("button", { name: /add block/i })).not.toBeNull();
   });
 });

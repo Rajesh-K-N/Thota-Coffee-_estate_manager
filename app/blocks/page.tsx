@@ -5,6 +5,13 @@ export { BlocksPage } from "./BlocksPage";
 export const instant = false;
 
 export default async function Page() {
-  const { estateId } = await requireEstateOwner();
-  return <BlocksPage estateId={estateId} />;
+  const { supabase, estateId } = await requireEstateOwner();
+  const { data: blocks, error } = await supabase
+    .from("blocks")
+    .select("id,name,acres,coffee_type")
+    .eq("estate_id", estateId)
+    .order("name");
+
+  if (error) throw error;
+  return <BlocksPage estateId={estateId} initialBlocks={blocks ?? []} />;
 }
