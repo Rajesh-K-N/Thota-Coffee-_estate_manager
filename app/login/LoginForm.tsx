@@ -1,18 +1,16 @@
 "use client";
 
-import { useActionState, useEffect, useState } from "react";
+import { useActionState, useEffect } from "react";
 import { useFormStatus } from "react-dom";
 import { Button } from "@/components/ui/button";
 import { useRouter } from "next/navigation";
 import { signIn } from "./actions";
 import { clearSignInLoader, SIGN_IN_LOADER_KEY } from "@/components/sign-in-loader";
-import Loader from "@/components/ui/loader";
 
 function LoginForm() {
   const [state, formAction] = useActionState(signIn, null);
   const { pending } = useFormStatus();
   const router = useRouter();
-  const [showLoader, setShowLoader] = useState(false);
 
   // Redirect client-side after successful sign in
   useEffect(() => {
@@ -22,21 +20,13 @@ function LoginForm() {
     }
     if (state?.error) {
       clearSignInLoader();
-      queueMicrotask(() => setShowLoader(false));
     }
   }, [router, state]);
 
   return (
-    <>
-      {showLoader && (
-        <div className="fixed inset-0 z-[100] bg-background">
-          <Loader title="Signing in" subtitle="Opening your estate" />
-        </div>
-      )}
       <form
         action={formAction}
         onSubmit={() => {
-          setShowLoader(true);
           sessionStorage.setItem(SIGN_IN_LOADER_KEY, "1");
           window.dispatchEvent(new Event("thota-sign-in-loader-change"));
         }}
@@ -73,7 +63,6 @@ function LoginForm() {
         {pending ? "Signing in..." : "Sign In"}
       </Button>
       </form>
-    </>
   );
 }
 

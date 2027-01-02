@@ -131,8 +131,9 @@
   min-height: 48px;
   place-items: center;
   border-radius: 16px;
-  background: var(--primary);
-  color: var(--primary-foreground);
+  border: 1px solid var(--border);
+  background: var(--card);
+  color: var(--primary);
   font-family: var(--font-display);
   font-weight: 700;
 }
@@ -159,17 +160,19 @@
 .app-dock-link[aria-current="page"] {
   background: var(--primary);
   color: var(--primary-foreground);
-  animation: dock-selected-in 180ms ease both;
 }
 
 .app-dock-link[aria-current="page"] svg {
   transform: scale(1.08);
-  transition: transform 180ms ease;
 }
 
-@keyframes dock-selected-in {
-  from { opacity: 0.72; transform: translateX(-3px); }
-  to { opacity: 1; transform: translateX(0); }
+.app-dock-link[aria-current="page"] span:last-child {
+  animation: dock-label-in 180ms ease both;
+}
+
+@keyframes dock-label-in {
+  from { opacity: 0.6; transform: translateY(2px); }
+  to { opacity: 1; transform: translateY(0); }
 }
 
 .app-dock-logout {
@@ -177,6 +180,17 @@
   border: 0;
   background: transparent;
   cursor: pointer;
+}
+
+.loader-ring {
+  will-change: transform;
+  animation-name: loader-ring-spin;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+}
+
+@keyframes loader-ring-spin {
+  to { transform: rotate(360deg); }
 }
 
 body:has(.app-dock) #main-content > main {
@@ -467,8 +481,9 @@ body:has(.app-dock) #main-content > main {
       opacity: 0.75;
     }
 
-    .ui-loader-ring {
+    .loader-ring {
       animation: none;
+      will-change: auto;
     }
   }
 }

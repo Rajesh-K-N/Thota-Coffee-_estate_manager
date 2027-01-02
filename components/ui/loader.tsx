@@ -22,13 +22,16 @@ export default function Loader({
           return (
             <div
               key={ring.speed}
-              className="absolute inset-0 animate-spin rounded-full motion-reduce:animate-none"
+              className="loader-ring absolute inset-0 rounded-full"
               style={{
                 background: `conic-gradient(${ring.arc})`,
                 mask,
                 WebkitMask: mask,
                 opacity: ring.opacity,
+                animationName: "loader-ring-spin",
                 animationDuration: ring.speed,
+                animationTimingFunction: "linear",
+                animationIterationCount: "infinite",
                 animationDirection: ring.reverse ? "reverse" : "normal",
               }}
             />
