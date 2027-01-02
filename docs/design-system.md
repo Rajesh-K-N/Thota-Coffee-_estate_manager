@@ -69,6 +69,11 @@ The generated font variables are applied to the root HTML element and consumed b
 - 2px keyboard focus outline with 3px offset
 - Reduced-motion support
 - No shadows
+- Desktop uses a compact role-aware side dock; phone layouts use a bottom bar and overflow panel.
+- Dashboard cards use soft rounded surfaces, restrained hover lift, and semantic status colours.
+- Charts use CSS/SVG only; no chart or animation library is required.
+- Tables use search and filter tabs, and detail panels slide in from the right.
+- Money and chart values are owner-only and use INR formatting.
 
 The landing page is centred and contains only the product name, one plain sentence, Sign In, and Sign Up.
 

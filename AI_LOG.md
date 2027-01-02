@@ -2,6 +2,8 @@
 
 ## 2027-01-02
 
+- Started the `ui-corbel-style` branch and adapted shared navigation, dashboard charts, and database tables toward a soft card-based visual system.
+- Used Corbel by Code and Chill as visual inspiration for desktop dock, phone bottom navigation, rounded cards, chart cards, filter tabs, and detail-panel patterns. No Corbel code, data, branding, or disallowed feature concepts were copied.
 - Built the role-aware estate app using existing Supabase tables and RLS policies.
 - Added owner and supervisor navigation, daily entry, setup forms/lists, expenses, dashboard metrics, weather, and the owner assistant.
 - Fixed Add Block, server-side role checks, logout/session handling, and supervisor dashboard redirects.
