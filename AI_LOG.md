@@ -31,6 +31,7 @@
 - Documented the Website Build Checklist with done/skipped/needs-you statuses; Coffee Board live price automation could not be verified and was not integrated.
 - Integrated the public GCCP coffee-consumer-price API on the owner dashboard with a 10-second timeout, no-store fetching, attribution, timestamps, and explicit unavailable/error states. It provides global consumer prices, not Arabica/Robusta parchment/cherry farm-gate prices.
 - Converted live GCCP USD consumer prices to INR using the Frankfurter live USD→INR endpoint; failures show unavailable and never use stale values.
+- Performance baseline measured production build and Lighthouse: home 99, login 97, preview 99. Identified dashboard query fan-out and missing estate/date indexes; added an unapplied migration and parallelized independent market-data requests.
 - Verified owner and supervisor browser sessions using provided test accounts. Owner sees dashboard and invite controls; supervisor is redirected to Daily Entry and receives only Daily Entry navigation. Fixed the dashboard self-redirect loop for supervisors.
 - Fixed authenticated setup-route blocking prerender errors by marking work types, workers, rates, and expenses as request-time blocking routes.
 - Blocks CRUD feature: full page with search, sort, filter, pagination; add/edit/delete modals with validation; delete confirmation with harvest entries explanation; Vitest + React Testing Library tests (2 passed); production build verified. (User request: "Run tests and npm run build, verify in browser, add short entry to AI_LOG.md")

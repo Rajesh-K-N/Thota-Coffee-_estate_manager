@@ -36,6 +36,11 @@ async function fetchCoffeePrices(): Promise<CoffeePriceApi | null> {
   }
 }
 
+async function fetchCoffeeMarketData() {
+  const [coffeePrices, exchangeRates] = await Promise.all([fetchCoffeePrices(), fetchUsdToInr()]);
+  return { coffeePrices, exchangeRates };
+}
+
 async function fetchUsdToInr(): Promise<ExchangeRateApi | null> {
   try {
     const controller = new AbortController();
@@ -59,13 +64,14 @@ export default async function DashboardPage({ searchParams }: { searchParams: Se
   const params = await searchParams;
   const start = params.start ?? new Date(new Date().getFullYear(), new Date().getMonth(), 1).toISOString().slice(0, 10);
   const end = params.end ?? new Date().toISOString().slice(0, 10);
-  const [coffeePrices, exchangeRates] = await Promise.all([fetchCoffeePrices(), fetchUsdToInr()]);
+  const { coffeePrices, exchangeRates } = await fetchCoffeeMarketData();
   const usdToInr = exchangeRates?.rates?.INR;
 
-  const [entriesResult, costsResult, attendanceResult, blocksResult, dayRecordsResult, dayCostsResult, expensesResult] = await Promise.all([
-    supabase.from("entries").select("id,entry_date,block_id,is_picking,work_type_id,kg_picked,quantity,casual_full,casual_half").eq("estate_id", estateId).gte("entry_date", start).lte("entry_date", end),
-    supabase.from("entry_costs").select("entry_id,rate_used").eq("estate_id", estateId),
-    supabase.from("attendance").select("entry_id,day_part").eq("estate_id", estateId),
+  const entriesResult = await supabase.from("entries").select("id,entry_date,block_id,is_picking,work_type_id,kg_picked,quantity,casual_full,casual_half").eq("estate_id", estateId).gte("entry_date", start).lte("entry_date", end);
+  const entryIds = (entriesResult.data ?? []).map((entry) => entry.id);
+  const [costsResult, attendanceResult, blocksResult, dayRecordsResult, dayCostsResult, expensesResult] = await Promise.all([
+    supabase.from("entry_costs").select("entry_id,rate_used").eq("estate_id", estateId).in("entry_id", entryIds),
+    supabase.from("attendance").select("entry_id,day_part").eq("estate_id", estateId).in("entry_id", entryIds),
     supabase.from("blocks").select("id,name,acres").eq("estate_id", estateId),
     supabase.from("day_records").select("entry_date,workers_from_afar").eq("estate_id", estateId).gte("entry_date", start).lte("entry_date", end),
     supabase.from("day_costs").select("entry_date,travel,food").eq("estate_id", estateId).gte("entry_date", start).lte("entry_date", end),
