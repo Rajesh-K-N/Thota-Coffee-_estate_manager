@@ -4,59 +4,13 @@ import { createInviteCode, signOut } from "./actions";
 import { connection } from "next/server";
 import { redirect } from "next/navigation";
 import { calculateEstateMetrics } from "@/lib/cost-calculation";
+import { DashboardReady } from "./dashboard-ready";
+import { Suspense } from "react";
+import { CoffeeMarketPanel, CoffeeMarketSkeleton } from "./coffee-market";
 
 type Search = Promise<{ start?: string; end?: string; code?: string }>;
 
 export const instant = false;
-
-type CoffeePriceApi = {
-  meta?: { computed_at?: string; dataset_updated?: string };
-  gcci?: { value?: number; base_year?: number };
-  gccp?: { value_usd?: number; monthly_avg_usd?: number };
-  attribution?: string;
-};
-
-type ExchangeRateApi = {
-  date?: string;
-  rates?: { INR?: number };
-};
-
-async function fetchCoffeePrices(): Promise<CoffeePriceApi | null> {
-  try {
-    const controller = new AbortController();
-    const timeout = setTimeout(() => controller.abort(), 10_000);
-    const response = await fetch("https://coffeeconsumerprice.com/public-api/v1/", {
-      cache: "no-store",
-      signal: controller.signal,
-    });
-    clearTimeout(timeout);
-    if (!response.ok) return null;
-    return await response.json();
-  } catch {
-    return null;
-  }
-}
-
-async function fetchCoffeeMarketData() {
-  const [coffeePrices, exchangeRates] = await Promise.all([fetchCoffeePrices(), fetchUsdToInr()]);
-  return { coffeePrices, exchangeRates };
-}
-
-async function fetchUsdToInr(): Promise<ExchangeRateApi | null> {
-  try {
-    const controller = new AbortController();
-    const timeout = setTimeout(() => controller.abort(), 10_000);
-    const response = await fetch("https://api.frankfurter.dev/v1/latest?from=USD&to=INR", {
-      cache: "no-store",
-      signal: controller.signal,
-    });
-    clearTimeout(timeout);
-    if (!response.ok) return null;
-    return await response.json();
-  } catch {
-    return null;
-  }
-}
 
 export default async function DashboardPage({ searchParams }: { searchParams: Search }) {
   await connection();
@@ -65,9 +19,6 @@ export default async function DashboardPage({ searchParams }: { searchParams: Se
   const params = await searchParams;
   const start = params.start ?? new Date(new Date().getFullYear(), new Date().getMonth(), 1).toISOString().slice(0, 10);
   const end = params.end ?? new Date().toISOString().slice(0, 10);
-  const { coffeePrices, exchangeRates } = await fetchCoffeeMarketData();
-  const usdToInr = exchangeRates?.rates?.INR;
-
   const entriesResult = await supabase.from("entries").select("id,entry_date,block_id,is_picking,work_type_id,kg_picked,quantity,casual_full,casual_half").eq("estate_id", estateId).gte("entry_date", start).lte("entry_date", end);
   const entryIds = (entriesResult.data ?? []).map((entry) => entry.id);
   const [costsResult, attendanceResult, blocksResult, dayRecordsResult, dayCostsResult, expensesResult] = await Promise.all([
@@ -113,6 +64,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Se
 
   return (
     <main className="min-h-screen">
+      <DashboardReady />
       <RoleNav role="owner" />
       <section className="mx-auto max-w-6xl px-4 py-8 sm:px-8">
         <div className="flex flex-col justify-between gap-4 sm:flex-row">
@@ -121,44 +73,9 @@ export default async function DashboardPage({ searchParams }: { searchParams: Se
         </div>
         {params.code && <p className="mt-4 rounded-[var(--radius-card)] border border-border bg-card p-4">Invite code: <strong className="font-mono">{params.code}</strong></p>}
 
-        <section className="mt-8 rounded-[var(--radius-card)] border border-border bg-card p-5" aria-labelledby="coffee-prices-heading">
-          <div className="flex flex-col justify-between gap-2 sm:flex-row">
-            <div>
-              <p className="font-mono text-xs font-bold uppercase tracking-widest text-accent">Coffee market</p>
-              <h2 id="coffee-prices-heading" className="mt-1 text-xl font-bold">Daily coffee prices</h2>
-            </div>
-            <p className="text-sm text-muted-foreground">Checked {new Date().toISOString().slice(0, 10)}</p>
-          </div>
-          {coffeePrices ? (
-            <>
-              <div className="mt-5 grid gap-3 sm:grid-cols-3">
-                <div className="rounded-[var(--radius-card)] border border-border p-4">
-                  <p className="text-sm font-bold">Global coffee consumer price</p>
-                  <p className="mt-2 text-2xl font-bold">{usdToInr && coffeePrices.gccp?.value_usd != null ? `₹${(coffeePrices.gccp.value_usd * usdToInr).toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}` : "Unavailable"}</p>
-                  <p className="mt-1 text-xs text-muted-foreground">INR consumer price</p>
-                </div>
-                <div className="rounded-[var(--radius-card)] border border-border p-4">
-                  <p className="text-sm font-bold">Monthly average</p>
-                  <p className="mt-2 text-2xl font-bold">{usdToInr && coffeePrices.gccp?.monthly_avg_usd != null ? `₹${(coffeePrices.gccp.monthly_avg_usd * usdToInr).toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}` : "Unavailable"}</p>
-                  <p className="mt-1 text-xs text-muted-foreground">INR consumer price</p>
-                </div>
-                <div className="rounded-[var(--radius-card)] border border-border p-4">
-                  <p className="text-sm font-bold">GCCI</p>
-                  <p className="mt-2 text-2xl font-bold">{coffeePrices.gcci?.value?.toLocaleString(undefined, { maximumFractionDigits: 2 }) ?? "Unavailable"}</p>
-                  <p className="mt-1 text-xs text-muted-foreground">Base year {coffeePrices.gcci?.base_year ?? "—"}</p>
-                </div>
-              </div>
-              <p className="mt-4 text-xs text-muted-foreground">
-                Source: {coffeePrices.attribution ?? "GCCP Public API"} · Dataset updated {coffeePrices.meta?.dataset_updated ?? "not provided"} · FX source: Frankfurter · FX date {exchangeRates?.date ?? "unavailable"} · Retrieved {coffeePrices.meta?.computed_at ?? "now"}
-              </p>
-            </>
-          ) : (
-            <>
-              <p className="mt-4 text-muted-foreground">Live coffee price data is currently unavailable. No old or invented prices are shown.</p>
-              <p className="mt-2 text-xs text-muted-foreground">Source: GCCP Public API · Request failed or timed out.</p>
-            </>
-          )}
-        </section>
+        <Suspense fallback={<CoffeeMarketSkeleton />}>
+          <CoffeeMarketPanel />
+        </Suspense>
 
         <form className="mt-8 grid gap-4 rounded-[var(--radius-card)] border border-border bg-card p-4 sm:grid-cols-3">
           <label className="text-sm font-bold">Start<input name="start" type="date" defaultValue={start} className="mt-2 w-full rounded-[var(--radius-input)] border border-input bg-background px-4" /></label>

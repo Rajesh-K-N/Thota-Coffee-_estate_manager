@@ -5,6 +5,7 @@ import { useFormStatus } from "react-dom";
 import { Button } from "@/components/ui/button";
 import { useRouter } from "next/navigation";
 import { signIn } from "./actions";
+import { clearSignInLoader, SIGN_IN_LOADER_KEY } from "@/components/sign-in-loader";
 
 function LoginForm() {
   const [state, formAction] = useActionState(signIn, null);
@@ -14,12 +15,21 @@ function LoginForm() {
   // Redirect client-side after successful sign in
   useEffect(() => {
     if (state?.redirectTo) {
+      if (state.redirectTo !== "/dashboard") clearSignInLoader();
       router.push(state.redirectTo);
     }
+    if (state?.error) clearSignInLoader();
   }, [router, state]);
 
   return (
-    <form action={formAction} className="space-y-4">
+    <form
+      action={formAction}
+      onSubmit={() => {
+        sessionStorage.setItem(SIGN_IN_LOADER_KEY, "1");
+        window.dispatchEvent(new Event("thota-sign-in-loader-change"));
+      }}
+      className="space-y-4"
+    >
       <div>
         <label htmlFor="email" className="block text-sm font-bold">
           Email
