@@ -55,7 +55,7 @@ export async function askAssistant(question: string) {
     headers: { "Content-Type": "application/json", "x-goog-api-key": key },
     body: JSON.stringify({
       contents: [{ parts: [{ text: `Use only these estate facts. Explain plainly. If insufficient, say so. Do not invent records or mention workers.\nFacts: ${JSON.stringify(facts)}\nQuestion: ${cleanQuestion}` }] }],
-      generationConfig: { temperature: 0.2, maxOutputTokens: 300 },
+      generationConfig: { temperature: 0.2, maxOutputTokens: 1000 },
     }),
   });
   if (!response.ok) {
